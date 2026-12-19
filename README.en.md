@@ -1,12 +1,52 @@
 # CicaTavern Games for SillyTavern
 
-[简体中文](README.md) · **English** · [Release notes](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.5) · [34-second demo](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Games-0.2.5.mp4)
+[简体中文](README.md) · **English** · [52-second gameplay video](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [Quick start](#install-the-extension-then-import-a-card) · [Release notes](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.5)
 
-Run an inn, fight a duel or follow a branching story in your existing SillyTavern chat. The card defines the gameplay. The extension handles the numbers and sends the outcome to your configured chat model for narration. Ordinary chat cards stay unchanged.
+Fight alongside a pet, investigate a sealed letter in a martial arts story, or run a roadside inn. **One extension, different games.** Card creators can combine combat, progression, stories and management or use them separately. Ordinary chat cards stay unchanged.
 
-**The interface is in Simplified Chinese.** This guide includes the Chinese labels so you can find the controls. Tested in single-character chats on SillyTavern 1.18.0 and 1.19.1. No separate CicaTavern app or server plugin is required. Bring your own compatible card and model connection. The example cards and their art packs are not included.
+[![Three cards showing turn-based combat, pet training, story progression and inn management](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-overview.jpg)](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4)
 
-[![The management board in SillyTavern, showing an inn, a job board and the day's finances](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/01-inn.jpg)](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Games-0.2.5.mp4)
+The extension applies the card’s rules, resolves checks and battles, and passes the outcome to your configured model for narration. Progress follows chat messages and the active swipe. No separate CicaTavern app or server plugin is required.
+
+**Simplified Chinese UI · Single-character chats · Tested on ST 1.18.0 and 1.19.1.** This guide includes Chinese button labels. The example cards and art packs are not included. The demo uses simulated replies to trigger fights; the extension runs the battles and calculates the results.
+
+## Explore the game panels
+
+### 法兰克魔纹录 — Turn-based battles and pets
+
+A silver-feathered eagle swoops down. Your shadow leopard fights alongside you. Pick attacks, skills, items or defense each turn, or switch to auto. After the fight, check rounds, remaining HP and experience. Some battles offer a chance to recruit an opponent, but a win does not guarantee capture.
+
+Open **契约晶板** to arrange your active party, reserves and boarded pets. Inspect a pet’s stats, aptitude, skills, bond and evolution requirements. Browse the bestiary by region or check elemental matchups.
+
+[![Battle commands, a skill cut-in and the results screen](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-combat.jpg)](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-combat.jpg)
+
+<details>
+<summary>See the party, pet profile and bestiary</summary>
+
+![Three pet management panels](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-pets.jpg)
+
+</details>
+
+### 红尘剑心录 — Characters, quests and branching stories
+
+Meet Shuanghua at the start of a fifteen-act adventure. The stage shows animated portraits and locations. The story panel tracks objectives and lets you pause, change the pace or jump to an act. Check your journal for clues about a sealed letter, inspect your map and inventory, then face a canal thug in a martial arts battle. Cards can also call for dice checks.
+
+Your character sheet shows HP, internal energy, level and techniques. Party, progression and achievements depend on the card. **Equipment slots require a card with gear configured.** The equipment example below comes from a separate sample card, 月下行舟.
+
+[![Portrait stage, act list, quest log and map](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-story.jpg)](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-story.jpg)
+
+<details>
+<summary>See character stats, inventory and gear slots</summary>
+
+![Character, inventory and equipment panels](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-character.jpg)
+
+</details>
+
+### 红尘客栈 — Inn management and relationships
+
+Assign kitchen staff, check stock and open a guest profile to discover their skills and tastes. At closing time the extension balances the books and sends the events of the day to your model. Management is optional: a combat card does not need an inn.
+
+[Board and guest profiles](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-management.jpg) · [Bundle import and inn demo](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Games-0.2.5.mp4)
 
 ## Install the extension, then import a card
 

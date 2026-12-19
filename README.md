@@ -1,12 +1,52 @@
-# CicaTavern 游戏 · SillyTavern 扩展
+# CicaTavern 游戏 · SillyTavern 通用游戏扩展
 
-**简体中文** · [English](README.en.md) · [版本说明](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.5) · [34 秒实机演示](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Games-0.2.5.mp4)
+**简体中文** · [English](README.en.md) · [52 秒玩法实录](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [快速安装](#先装扩展再导入角色) · [版本说明](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.5)
 
-在熟悉的酒馆聊天里开间客栈、打一场擂台，或选一幕剧本接着演。角色卡决定有哪些玩法，扩展负责算账和判定，你在 SillyTavern 连接的模型负责讲故事。普通聊天卡不会出现游戏栏。
+带上魔宠打一场回合战，在武侠剧本里追一封密信，或是招伙计、开客栈。**同一个扩展，换卡就能换玩法。** 卡作者可以单独启用战斗、养成、剧本或经营，也可以把它们放在同一张卡里。普通聊天卡不会出现游戏栏。
 
-支持简体中文、单人聊天，已测试 SillyTavern 1.18.0 和 1.19.1。不用另装 CicaTavern 本体或服务器插件。**示例角色卡与配套图包不随扩展分发**，请向制卡者获取。
+[![实机演示：法兰克魔纹录的战斗与魔宠、红尘剑心录的剧本与成长、红尘客栈的经营](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-overview.jpg)](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4)
 
-[![《红尘客栈》经营盘面实录，点击查看演示](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/01-inn.jpg)](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Games-0.2.5.mp4)
+扩展按卡内规则处理数值、判定和结算，把结果交给你在 ST 连接的模型继续叙事。进度随聊天消息和当前回复候选保存。无需另装 CicaTavern 本体或服务器插件。
+
+**简体中文界面 · 单人聊天 · 已测试 ST 1.18.0 和 1.19.1。** 演示用的角色卡和图包请向制卡者获取，安装包不含这些内容。录制时用本地模拟回复触发战斗，画面和结算来自扩展实机。
+
+## 先看看能玩什么
+
+### 《法兰克魔纹录》：回合战斗与魔宠养成
+
+银羽鹰迎面扑来，你和暗影夜刃豹一起出战。可以逐回合选攻击、战技、道具或防御，也可以交给自动战斗。战后查看回合数、剩余生命和经验。符合条件时还有机会尝试收服，并非每场胜利都能带走对手。
+
+打开「契约晶板」，在出战、待命和寄养之间调配魔宠。点进幼豹的档案，能看到资质、属性、战技、羁绊和下一阶段的进化条件。图鉴按区域记录遇到的魔宠，还可以查属性克制。
+
+[![实机战斗指令、技能演出与结算](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-combat.jpg)](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-combat.jpg)
+
+<details>
+<summary>展开看魔宠编队、成长详情和图鉴</summary>
+
+![契约晶板的三个页面](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-pets.jpg)
+
+</details>
+
+### 《红尘剑心录》：剧本、角色与江湖任务
+
+醉红楼里见到霜华，翻开「云渡十五夜」第一幕。舞台显示场景和动态立绘，旁边能看本幕要点、调节节奏、暂停或跳转。收到「花魁的信」，打开任务簿核对线索，再去地图和行囊查看地点与随身物品。遇到运河地痞，故事可以转入武学对战。需要判定的情节也可以用掷骰检定。
+
+角色页能看生命、内力、等级和招式；同伴、成长、成就等页面由卡的规则决定。**装备栏需要卡片配置装备**，下图的换装示例来自《月下行舟》，不是《红尘剑心录》的默认面板。
+
+[![角色舞台、剧本幕次、任务和地图](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-story.jpg)](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-story.jpg)
+
+<details>
+<summary>展开看角色属性、行囊和装备槽</summary>
+
+![角色、背包与装备示例](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-character.jpg)
+
+</details>
+
+### 《红尘客栈》：模拟经营与人物关系
+
+给后厨排人手，翻库房备菜，点开来客头像看他的身手和喜好。打烊时扩展结算当天收支，再把这一天的经历交给模型写进故事。经营是可选玩法，纯战斗卡不需要配一家店。
+
+[经营盘面与来客档案](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/games-management.jpg) · [整合包导入与经营实录](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Games-0.2.5.mp4)
 
 ## 先装扩展，再导入角色
 
