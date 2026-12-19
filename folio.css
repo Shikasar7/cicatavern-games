@@ -1,0 +1,240 @@
+/* 夜渡 · 行装与图鉴。仅由扩展的 board.html 加载。 */
+:root {
+  --cg-view:url("./moon-window.webp");--cg-at:60% 34%;
+  --cg-hand:"STKaiti","KaiTi","Kaiti SC","Songti SC","Noto Serif SC",serif;
+  --cg-gold:#efcf94;--cg-jade:#97dfc7;--cg-warm:#fcf3df;
+  --cg-deep:#0a2023;--cg-green:#143334;
+  --cg-rule:#d4c29542
+}
+:root[data-backdrop="ferry-lights"] {--cg-view:url("./ferry-lights.webp");--cg-at:44% 35%}
+:is(.game-bag,.slab,.cg-gallery,.cg-still) {
+  --ink:var(--cg-warm);--accent:var(--cg-gold);--muted:#afc8c3;--faint:#9bb9b4;
+  --serif:var(--cg-hand);--line:var(--cg-rule);--line-soft:#a1c7bc24;--scrim:#011114a6;
+  --bg:var(--cg-deep);--surface:#0a2225;--raised:#113033;--pane:#0b2326;
+  --accent-soft:#ecd29117;--accent-ink:var(--cg-deep);--ok:var(--cg-jade);--bad:#ffaf98;
+  color-scheme:dark;color:var(--ink);background:linear-gradient(125deg,#153838,#0b2427 68%);
+  font:15px/1.55 var(--ui);font-variant-numeric:tabular-nums;
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 70px #010c10ad;
+  scrollbar-width:thin;scrollbar-color:#79988d80 transparent
+}
+:is(.game-bag,.slab,.cg-gallery,.cg-still) :focus-visible {outline:2px solid #ffe6af;outline-offset:-2px}
+:is(.game-bag,.cg-gallery,.cg-still)[open]::backdrop {background:#03131796;backdrop-filter:blur(5px)}
+.dialog.game-bag {
+  width:min(866px,96vw);height:min(680px,94dvh);max-height:none;
+  padding:0;overflow:hidden;grid-template-columns:164px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto
+}
+.dialog.game-bag[open] {display:grid}
+.game-bag .dialog-x {
+  position:absolute;top:12px;right:14px;min-height:36px;margin:0;
+  color:var(--ink);background:#061f24b8;border:1px solid #ebd6a455
+}
+.game-bag .bag-head {
+  grid-row:1/-1;flex-flow:column;align-items:stretch;justify-content:start;gap:8px;margin:0;
+  background:#071d20ad;border-right:1px solid var(--line);overflow:auto;scrollbar-width:thin
+}
+.game-bag .bag-head h2 {
+  margin:0;display:flex;gap:8px;align-items:center;justify-content:center;
+  color:var(--accent);font:20px var(--serif);letter-spacing:.08em;padding:16px 0 10px
+}
+.game-bag .bag-head h2::before {content:"";width:23px;height:36px;background:var(--cg-lantern) center/contain no-repeat}
+.game-bag .bag-tabs {flex-flow:column;padding:0 11px 12px;gap:5px}
+.game-bag .bag-tabs button {
+  display:flex;gap:14px;align-items:center;text-align:left;min-height:46px;padding:6px 18px;
+  border-radius:5px;font:15px var(--ui);letter-spacing:.1em;overflow-wrap:anywhere
+}
+.game-bag .bag-tabs button:hover,.slab-tabs button:hover {background:#99d6bc10;color:var(--ink)}
+.game-bag .bag-tabs button.on {
+  color:var(--accent);background:linear-gradient(105deg,#dfbb6e24,#d3af6c05);
+  box-shadow:inset 2px 0 #e5c387
+}
+.game-bag svg {width:20px;height:20px;flex:none;stroke-width:1.45}
+.game-bag .bag-body {
+  --space:clamp(16px,3vw,34px);min-height:0;overflow:auto;overscroll-behavior:contain;
+  padding:0 var(--space) 24px;scrollbar-width:thin;overflow-wrap:anywhere
+}
+.cg-folio-head {
+  display:flex;align-items:center;gap:16px;margin:0 calc(-1 * var(--space)) 16px;
+  padding:20px 78px 20px var(--space);min-height:111px;border-bottom:1px solid #ebd29863;
+  background:linear-gradient(90deg,#092125f7,transparent 78%),linear-gradient(0deg,#0c292cd1,transparent 65%),var(--cg-view) var(--cg-at)/cover
+}
+.cg-folio-head img {height:74px;width:64px;object-fit:cover;object-position:top;border:1px solid var(--line);border-radius:50% 50% 5px 5px}
+.game-bag .cg-folio-head h2,.cg-gallery h2,.cg-still h3 {font:600 30px/1.35 var(--cg-hand);letter-spacing:.1em;margin:0;color:var(--ink);text-shadow:0 2px 12px #071012}
+.cg-folio-head small {color:var(--accent);white-space:nowrap;text-shadow:0 1px 5px #000}
+.game-bag .bag-foot {border-top:1px solid var(--line);background:#0920238c;margin:0;color:var(--muted);font-size:13px;padding:13px 22px;text-align:center}
+.game-bag .bag-body h3,.slab .slab-page h3 {
+  display:flex;align-items:center;gap:10px;font:600 18px/1.45 var(--serif);
+  color:var(--accent);margin:20px 0 10px;letter-spacing:.07em
+}
+.game-bag .bag-body h3::after,.slab .slab-page h3::after {
+  content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)
+}
+.game-bag .bag-row:has(.bag-number) {flex-wrap:nowrap;gap:12px;padding-block:12px}
+.game-bag .bag-row:has(.bag-number) .bag-main {min-width:0;gap:8px}
+.game-bag .bag-row:has(.bag-number) .bag-name {display:flex;align-items:center;gap:8px}
+.game-bag .bag-row:has(.bag-number) svg {width:17px;color:var(--cg-jade)}
+.game-bag .bag-bar,.slab-prog .slab-bar {height:4px;background:#0004}
+.game-bag .bag-bar i {background:var(--cg-jade)}
+.game-bag .cg-health .bag-bar i {background:#f8ad93}
+.game-bag .bag-row.cg-health svg {color:#f8ad93}
+.game-bag input.bag-number[type=number] {width:4.1em;padding:5px;text-align:center;color:var(--ink);font:20px Georgia,serif}
+.game-bag .bag-of {font:16px Georgia,serif;color:var(--muted);min-width:3em}
+.game-bag .bag-stats {gap:4px 26px}
+.game-bag .bag-stat {align-items:center;gap:10px;min-height:44px}
+.game-bag .bag-stat b {font:22px Georgia,serif}
+.game-bag .bag-stat .hint {color:var(--cg-jade);min-width:1.8em}
+.game-bag :is(input,select,button.btn),.slab :is(input,select,.btn) {border-radius:6px;min-height:36px}
+.game-bag .bag-body :is(input,select) {max-width:100%;min-width:0}
+.game-bag .bag-actions .btn,.slab .btn {border-color:#9fdec743;color:var(--cg-jade);background:#85d2b512}
+.game-bag .btn:hover:not(:disabled),.slab .btn:hover:not(:disabled) {background:#20514d;color:var(--ink)}
+.game-bag .bag-member {padding:12px;background:#081d202b;border-color:var(--line)}
+.game-bag .bag-thing {padding:13px 0;gap:10px}
+.game-bag .bag-main {min-width:min(100%,11em)}
+.cg-rack {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-top:5px}
+.game-bag .growth-gear {display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,46%);gap:8px 10px}
+.growth-gear>img,.game-bag .growth-gear>svg {width:26px;height:26px;object-fit:contain;color:#96b6ae}
+.growth-gear>.hint {grid-column:2/-1;margin:0;line-height:1.65}
+.game-bag .cg-rack .growth-gear {
+  grid-template-columns:38px minmax(0,1fr);align-content:start;gap:12px;padding:18px;
+  background:#0921256e;border:1px solid #abcdc120;border-radius:8px
+}
+.game-bag .cg-rack .cg-worn {background:linear-gradient(120deg,#bf9c5621,#192b280d);border-color:var(--line)}
+.cg-rack .growth-gear .bag-name {font:600 20px var(--serif)}
+.game-bag .cg-rack .cg-worn :is(svg,.bag-name) {color:var(--accent)}
+.game-bag .cg-rack :is(svg,img) {width:34px;height:34px}
+.cg-rack .growth-gear :is(select,.hint) {grid-column:1/-1}
+.game-bag .growth-gear select {width:100%;min-height:40px;cursor:pointer}
+.game-bag :is(.rarity-rare,.rarity-epic) {color:#b9c9ff}
+.game-bag .rarity-legend {color:var(--cg-gold)}
+@media(max-width:680px) {
+  .dialog.game-bag {grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) auto;width:100%;height:100dvh;border-radius:0;border:0;max-width:none}
+  .game-bag .bag-head {grid-row:auto;border:0;border-bottom:1px solid var(--line);padding:6px 56px 6px 6px}
+  .game-bag .bag-head h2,.game-bag .bag-tabs svg {display:none}
+  .game-bag .dialog-x {top:7px;right:5px;padding-inline:8px}
+  .game-bag .bag-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;gap:2px}
+  .game-bag .bag-tabs button {padding:4px 0;min-height:38px;justify-content:center;font-size:14px;letter-spacing:0}
+  .game-bag .bag-tabs button.on {box-shadow:inset 0 -2px #e5c387;background-color:#edc77c10}
+  .cg-folio-head {min-height:86px;padding:16px var(--space);margin-bottom:10px}
+  .game-bag .cg-folio-head h2 {font-size:25px}
+  .game-bag .bag-foot {font-size:12px;padding:10px}
+  .game-bag .bag-stats {gap:4px 14px}
+  .game-bag .bag-stat {gap:5px;flex-wrap:wrap}
+  .cg-rack {grid-template-columns:100%;gap:10px}
+  .game-bag .cg-rack .growth-gear {grid-template-columns:24px minmax(0,1fr) minmax(0,50%);padding:12px;gap:8px}
+  .game-bag .cg-rack :is(svg,img) {width:24px;height:24px}
+  .cg-rack .growth-gear .bag-name {font-size:17px}
+  .game-bag .cg-rack .growth-gear select {grid-column:3}
+}
+@media(max-height:480px) {
+  .game-bag .bag-foot {display:none}
+  .cg-folio-head {min-height:60px;padding-block:10px}
+}
+
+/* 随身册：影像仍遵循卡片原来的相遇/收服可见性。 */
+.slab {font-size:14px}
+.slab .slab-top {
+  min-height:80px;border-bottom:1px solid var(--line);padding:12px 14px 12px 20px;
+  background:linear-gradient(90deg,#091e21ed,#11282347 76%,#02131699),var(--cg-view) var(--cg-at)/cover
+}
+.slab .slab-name {font:600 22px var(--serif);color:var(--ink);text-shadow:0 1px 5px #051516}
+.slab .slab-count {color:var(--accent);text-shadow:0 1px 4px #000}
+.slab .slab-x {background:#071d20ab;color:var(--ink);font-size:22px;flex:none}
+.slab .slab-page,.slab .slab-body {scrollbar-width:thin;overscroll-behavior:contain}
+.slab .slab-page h3 {font-size:16px;margin-top:14px}
+.slab .slab-page h3 small {color:var(--muted);order:1}
+.slab .slab-tabs {padding:6px;background:#071f22b3;border-top-color:var(--line)}
+.slab .slab-tabs button {font-size:14px;border-radius:6px}
+.slab .slab-tabs button[aria-selected=true] {box-shadow:inset 0 2px var(--accent)}
+.slab .slab-prog {position:sticky;top:-4px;padding:13px 0;z-index:2;background:#113032;border-bottom:1px solid var(--line-soft);color:var(--ink)}
+.slab .slab-grid {gap:8px;grid-template-columns:repeat(auto-fill,minmax(73px,1fr))}
+.slab .slab-grid .slab-mini {padding:7px 2px;gap:4px;border:1px solid #e2c69322;background:#08191b4a;border-radius:9px}
+.slab .slab-grid .slab-mini:hover {background:#154442;border-color:var(--accent)}
+.slab .slab-grid .slab-face {background:radial-gradient(#43635a,#102329);box-shadow:0 0 0 1px var(--line)}
+.slab .slab-grid .slab-face.shadow {background:radial-gradient(#78948b,#304c4a);box-shadow:none}
+.slab .slab-grid .slab-face.shadow i {color:#0c2629;font-size:0}
+.slab .slab-grid .slab-face.shadow i::before {content:"?";font:24px Georgia,serif}
+.slab .slab-grid .slab-mini:not(:has(.shadow,.gray)) small {color:var(--cg-jade)}
+.slab .slab-ask>div,.slab .slab-sheet {border:1px solid var(--line);background:linear-gradient(155deg,#1e4240,#0a2023)}
+.slab .slab-entry b {color:var(--accent);font-size:22px}
+@media(min-width:621px) {.slab {width:min(476px,68vw)}}
+@media(max-height:480px) {.slab .slab-top {min-height:44px;padding-block:4px}}
+
+/* 战斗与结算：延续所选夜景，但不盖掉卡包战场。 */
+.battle {
+  --night-c:10 32 35;--deep-c:3 16 18;--gold-c:239 207 148;--bone-c:252 243 223;
+  --gold:var(--cg-gold);--bone:var(--cg-warm);--serif:var(--cg-hand);--malachite:var(--cg-jade);
+  --cinnabar:#ff9e89;--rule:var(--cg-rule)
+}
+.battle:not(.scene) {background:linear-gradient(#08232970,#00101699),var(--cg-view) center/cover}
+.battle .battle-end {
+  --ink:var(--cg-warm);--accent:var(--cg-gold);--surface:#102e31;--line-soft:#d2c19157;
+  --muted:#b5d3cb;--accent-soft:#d7b67824;
+  background:linear-gradient(#06191f99,#05191ce0);backdrop-filter:blur(5px);
+  overflow:auto;overscroll-behavior:contain;padding:clamp(10px,3vw,28px);align-items:flex-start
+}
+.battle .battle-end-card {
+  margin:auto;display:grid;grid-template-columns:32% minmax(0,1fr);max-width:720px;
+  align-items:center;text-align:left;padding:22px 0;
+  border:1px solid #efd9a980;border-radius:12px;overflow:hidden;box-shadow:0 15px 58px #031210b3;
+  background:linear-gradient(90deg,#021a2050,#0c282bf2 32%,#0d282b 60%),var(--cg-view) var(--cg-at)/cover;
+  font:15px/1.55 var(--ui)
+}
+.battle .battle-end-word {
+  grid-column:1;grid-row:1/span 12;align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:255px;
+  border-right:1px solid var(--rule)
+}
+.battle .battle-end-card>:not(.battle-end-word) {grid-column:2;width:auto;min-width:0;margin-inline:clamp(16px,3vw,32px)}
+.battle .battle-end-card h2 {
+  font:600 76px/1 var(--serif);letter-spacing:.16em;text-shadow:0 2px 16px #041216,0 0 26px #d9a85450;
+  border:0;margin:0;padding:0;animation:none
+}
+.battle .battle-end-seal {display:block;align-self:center;margin-top:98px;font:20px var(--serif);color:#ffb69c;border:1px solid;border-radius:3px;transform:rotate(-7deg);padding:3px}
+.battle .battle-tally {min-height:47px;border-color:#cbe6d828}
+.battle .battle-tally-name {font-size:14px;color:#c7dbd4;white-space:normal;overflow-wrap:anywhere;letter-spacing:.06em}
+.battle .battle-tally b {font-family:Georgia,var(--ui)}
+.battle .battle-tally:is(.rounds,.gain)>b {justify-self:end}
+.battle .battle-tally-life i {background:var(--cg-jade)}
+.battle .battle-end-actions .battle-action {border-radius:6px;writing-mode:horizontal-tb;min-width:min(7em,100%);letter-spacing:.05em}
+.battle .battle-end-actions .battle-action.primary {color:#11292a;background:#edcf98;border-color:#ffe6bb;font-weight:600}
+.battle .battle-end-actions .battle-action.primary:hover {background:#ffe4ae}
+.battle .battle-end-note {color:#bed5ce}
+.battle .tame-card {border-radius:8px;background:#092123c9}
+@media(max-width:620px) {
+  .battle .battle-end-card {display:flex;align-items:stretch;padding:0 0 16px;background:#0c282b}
+  .battle .battle-end-word {
+    min-height:98px;border:0;border-bottom:1px solid var(--rule);margin-bottom:8px;
+    background:linear-gradient(#061d23a8,#0b272a77),var(--cg-view) var(--cg-at)/cover
+  }
+  .battle .battle-end-card h2 {writing-mode:horizontal-tb;font-size:48px}
+  .battle .battle-end-seal {font-size:16px;margin:12px 0 0}
+  .battle .battle-tally {min-height:40px;grid-template-columns:min(var(--tally-name),32%) minmax(0,1fr)}
+  .battle .tame-card {gap:6px;flex-wrap:wrap}
+}
+@media(max-height:450px) {
+  .battle .battle-end-word {min-height:148px}
+  .battle .battle-end-card h2 {font-size:54px}
+  .battle .battle-end-card {padding-block:10px}
+  .battle .battle-tally {min-height:34px;padding-block:3px}
+}
+
+/* 章回目录只列主线，剧情内容保持折叠。 */
+.cg-route {display:flex;align-items:center;gap:16px;margin-top:10px;font:13px var(--ui);color:var(--quiet)}
+.cg-route i {position:relative;flex:1;height:2px;background:linear-gradient(to right,var(--gold) var(--mark),#acccb73d var(--mark));margin-right:6px}
+.cg-route i::before {content:"";position:absolute;top:1px;left:var(--mark);width:7px;height:7px;background:var(--gold);transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 9px #ffc563ab}
+.cg-chapters {position:relative;max-height:clamp(150px,29dvh,360px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--rim) transparent}
+.cg-chapters button {
+  width:100%;padding:9px 8px;gap:12px;justify-content:start;text-align:left;background:transparent;
+  color:var(--quiet);border:0;border-bottom:1px solid #bccebd19;border-radius:0;font:16px/1.5 var(--brush)
+}
+.cg-chapters button span {overflow-wrap:anywhere}
+.cg-chapters small {font:15px Georgia,serif;color:var(--gold);min-width:1.6em;text-align:center}
+.cg-chapters button[aria-current] {background:#e4bb6814;color:var(--gold);box-shadow:inset 2px 0 var(--gold)}
+.cg-chapters button svg {margin-left:auto}
+.dialog.cg-gallery,.dialog.cg-still {width:min(900px,96vw)}
+.cg-gallery>button {float:right}
+.cg-gallery h2,.cg-still h3 {margin:0 0 20px}
+.cg-gallery .cg-grid {clear:both;gap:15px}
+.cg-still section {text-align:center}
+.cg-still section :is(img,video) {border-radius:6px}
+@media(prefers-reduced-motion:reduce) {
+  :is(.game-bag,.slab,.cg-gallery,.cg-still,.battle-end),:is(.game-bag,.slab,.battle-end) * {transition:none!important;animation:none!important}
+}

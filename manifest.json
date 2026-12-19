@@ -1,0 +1,13 @@
+{
+  "display_name": "CicaTavern 游戏",
+  "js": "index.js",
+  "css": "host.css",
+  "author": "CicaTavern",
+  "version": "0.2.2",
+  "homePage": "https://github.com/Shikasar7/cicatavern-games",
+  "minimum_client_version": "1.18.0",
+  "generate_interceptor": "cicaGamesIntercept",
+  "loading_order": 110,
+  "requires": [],
+  "optional": []
+}
