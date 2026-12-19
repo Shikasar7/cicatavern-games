@@ -234,7 +234,12 @@
 .cg-gallery h2,.cg-still h3 {margin:0 0 20px}
 .cg-gallery .cg-grid {clear:both;gap:15px}
 .cg-still section {text-align:center}
-.cg-still section :is(img,video) {border-radius:6px}
+.cg-still section :is(img,canvas) {display:block;margin:auto;max-width:100%;max-height:66dvh;object-fit:contain;border-radius:6px}
+.cg-still footer {display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+@media (prefers-reduced-motion:no-preference) {
+  /* Unlike the person page, these pictures are already centred by flex/auto margins. */
+  :is(.cg-actors,.cg-still) img.breathing {transform-origin:center bottom;translate:50% 0;animation:vn-breathe 4.6s infinite}
+}
 @media(prefers-reduced-motion:reduce) {
   :is(.game-bag,.slab,.cg-gallery,.cg-still,.battle-end),:is(.game-bag,.slab,.battle-end) * {transition:none!important;animation:none!important}
 }

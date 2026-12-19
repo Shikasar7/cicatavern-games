@@ -25,7 +25,8 @@ export function restore(env,list=rows(env.chat),force=false,historical=false) {
   const u=record(user?.m)
   const intact=(!env.book || complete(old?.sim)) && (!env.gameBook || hasSheet(old?.sheet))
   let result
-  if (!user || !u) {
+  if (!force && valid(old) && old.imported && intact) result=old
+  else if (!user || !u) {
     // 停用期间的聊天没有操作，不用它们覆盖原盘面或改变随机起点。
     const prior=user?list.slice(0,end).findLastIndex(x=>!x.m.is_user && valid(record(x.m))):-1
     if (valid(old) && intact && (old.mid || (!user && old.id===openingId(env.meta.seed,m)))) result=old

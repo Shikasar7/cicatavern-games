@@ -41,7 +41,7 @@ export function prune(chat) {
   const replies=chat.filter(m=>visible(m) && !m.is_user && valid(record(m)))
   for(let i=1;i<replies.length-20;i++) {
     const m=replies[i]
-    if (i%10===0 || !record(m).sim) continue
+    if (i%10===0 || record(m).imported || !record(m).sim) continue
     for (const target of [m,...(m.swipe_info ?? [])]) {
       const r=record(target)
       if (valid(r) && r.from) {

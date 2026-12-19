@@ -1,6 +1,7 @@
+import {readArchive,saveArchive,mergeEndings} from './archive.js'
 import {decorate,icon} from './art.js'
 import {watchVariables} from './variable-view.js'
-import {assets,upload,remove,remember} from './assets.js'
+import {assets,bundle,importCard,upload,remove,remember} from './assets.js'
 import {record,rows,pathOf} from './st-chat.js'
 import {moneyShown} from '../../web/shared/sim/effects.js'
 
@@ -36,6 +37,222 @@ const scenery=[['moon-window','月窗灯下'],['ferry-lights','江上夜泊']]
 function backdrop(e) {
   const pick=e.ctx.extensionSettings.cica?.backdrops?.[e.cardId]
   return scenery.some(([id])=>id===pick)?pick:e.gameBook||e.book?'moon-window':'ferry-lights'
+}
+function picker(file) {
+  file.type='file'
+  file.id='cica-pack'
+  file.accept='.zip'
+  const pick=named('label','cg-file')
+  const filename=element('span','选择本地卡包')
+  const size=element('small','ZIP')
+  file.addEventListener('change',()=>{
+    const chosen=file.files[0]
+    filename.textContent=chosen?.name||'选择本地卡包'
+    size.textContent=chosen?(chosen.size/1048576).toFixed(1)+' MB':'ZIP'
+  })
+  pick.append(icon('folder'),filename,size,file)
+  return pick
+}
+export function installImporter(context) {
+  const label='导入 CicaTavern 整合包'
+  const menu=named('div','list-group-item flex-container flexGap5')
+  menu.id='cica-bundle'
+  menu.append(named('div','fa-solid fa-box-open extensionsMenuExtensionButton'),element('span',label))
+  menu.onclick=()=>openBundle(context)
+  document.querySelector('#extensionsMenu')?.append(menu)
+  const item=button('bundle-settings',label,menu.onclick)
+  item.className='menu_button menu_button_icon interactable'
+  document.querySelector('#extensions_settings')?.append(item)
+}
+function openBundle(context) {
+  if(document.querySelector('#cica-settings')) return
+  const d=decorate(element('dialog'))
+  d.id='cica-settings'
+  d.className='cg-bundle'
+  d.setAttribute('aria-label','导入 CicaTavern 整合包')
+  const header=element('header'),title=element('div')
+  title.append(element('strong','导入整合包'),element('small','CicaTavern 游戏'))
+  header.append(title,tool('close','关闭','close',()=>d.close()))
+  const body=element('section'),foot=element('footer')
+  const file=element('input'),target=named('select','cg-mode')
+  target.id='cica-target'
+  target.setAttribute('aria-label','导入到')
+  const info=element('h3','原版卡包 · 无需解压')
+  const summary=element('p','从 ZIP 一次导入角色卡、头像、立绘与场景。')
+  const status=element('p'),meter=element('progress')
+  status.id='cica-progress'
+  status.setAttribute('role','status')
+  const send=button('import','导入角色卡与配图',run,true)
+  const pause=button('cancel','暂停',()=>control?.abort())
+  const done=button('done','完成',()=>d.close())
+  const open=button('play','打开角色卡',async()=>{
+    const ctx=context()
+    const index=ctx.characters.findIndex(c=>c.avatar===target.value)
+    if(index<0) {status.textContent='请刷新酒馆后从角色列表打开 '+target.value;return}
+    d.close()
+    if(ctx.groupId!=null || String(index)!==String(ctx.characterId)) await ctx.selectCharacterById(index)
+  })
+  let parsed,control
+  function buttons() {
+    file.disabled=target.disabled=!!control
+    foot.hidden=open.hidden
+    pause.hidden=!control
+    send.hidden=!!control || !open.hidden
+    send.disabled=!parsed
+    send.textContent=target.value?'只导入配图 · 保留原卡':'导入角色卡与配图'
+  }
+  function addCard(avatar) {
+    target.add(new Option('补图至 · '+avatar,avatar))
+  }
+  target.onchange=()=>{open.hidden=true;status.textContent='';meter.hidden=true;buttons()}
+  file.onchange=async()=>{
+    const zip=file.files[0]
+    parsed=null
+    target.replaceChildren()
+    target.hidden=meter.hidden=open.hidden=true
+    buttons()
+    info.textContent='原版卡包 · 无需解压'
+    status.textContent=''
+    summary.textContent=zip?'正在读取清单…':'请选择 CicaTavern 卡包 ZIP'
+    if(!zip) return
+    try {
+      const result=await bundle(zip)
+      if(file.files[0]!==zip) return
+      const {manifest,files}=result
+      const name=String(manifest.name||'').trim()
+      const matches=context().characters.filter(c=>name && c.name===name)
+      for(const c of matches) addCard(c.avatar)
+      target.add(new Option('新建角色卡 · 不覆盖已有角色',''))
+      if(matches.length!==1) target.value=''
+      target.hidden=!matches.length
+      info.textContent=name||result.card.name
+      const faces=Object.keys(manifest.images??{}).filter(k=>/^(头像|face)·/.test(k)&&!k.endsWith('·动')).length
+      summary.textContent=[files.size+' 项素材',faces&&faces+' 张头像',manifest.roster?.length&&manifest.roster.length+' 位角色',manifest.scenes?.length&&manifest.scenes.length+' 个场景'].filter(Boolean).join('  ·  ')
+      parsed=result
+      buttons()
+    } catch(err) {
+      if(file.files[0]===zip) summary.textContent='无法读取整合包：'+err.message
+    }
+  }
+  async function run() {
+    if(!parsed||control) return
+    const ctx=context(),zip=file.files[0]
+    const creating=!target.value
+    if(creating && document.querySelector('#stop_but')?.offsetWidth) {status.textContent='请在生成结束后导入新卡';return}
+    control=new AbortController()
+    buttons()
+    meter.hidden=false
+    meter.removeAttribute('value')
+    status.textContent=creating?'正在导入角色卡…':'正在准备配图…'
+    try {
+      if(creating) {
+        const avatar=await importCard(ctx,zip,parsed)
+        addCard(avatar)
+        target.value=avatar
+        target.hidden=false
+        await ctx.getCharacters()
+      }
+      const cardId=target.value
+      if(!context().characters.some(c=>c.avatar===cardId)) throw Error('请刷新角色列表后为 '+cardId+' 补图')
+      ctx.extensionSettings.cica??={}
+      const result=await upload({ctx,cardId},zip,parsed.parts,control.signal,(n,total,skipped)=>{
+        meter.max=total
+        meter.value=n
+        status.textContent='正在导入配图  '+n+' / '+total+' · 已有 '+skipped
+      },parsed)
+      if(control.signal.aborted) {status.textContent='已暂停 · 选择此卡继续补图即可';return}
+      meter.hidden=true
+      status.textContent='已完成 · '+cardId+' · 新增 '+result.sent+' 项，已有 '+result.skipped+' 项'
+      open.hidden=false
+      if(panel?.e.cardId===cardId) panel.update()
+    } catch(err) {status.textContent='未完成：'+err.message}
+    finally {control=null;buttons()}
+  }
+  target.hidden=meter.hidden=open.hidden=true
+  buttons()
+  body.append(info,picker(file),summary,target,send,pause,meter,status)
+  foot.append(open,done)
+  d.append(header,body,foot)
+  d.onclose=()=>{control?.abort();d.remove()}
+  document.body.append(d)
+  d.showModal()
+  d.focus({preventScroll:true})
+}
+function archivePicker(e,d) {
+  const section=element('div')
+  const file=element('input'),pick=named('label','cg-file')
+  file.type='file'
+  file.id='cica-archive'
+  file.accept='.tavernchat,.json'
+  const caption=element('span','选择对话包或剧情存档')
+  pick.append(icon('folder'),caption,element('small','CHAT / JSON'),file)
+  const status=element('p')
+  status.id='cica-archive-info'
+  status.setAttribute('role','status')
+  const branch=named('select','cg-mode')
+  branch.setAttribute('aria-label','选择存档分支')
+  branch.id='cica-branch'
+  let parsed,saved
+  const current=()=>{
+    const ctx=SillyTavern.getContext()
+    return ctx.characters[ctx.characterId]?.avatar===e.cardId && ctx.groupId==null && !document.querySelector('#stop_but')?.offsetWidth
+  }
+  const go=button('migrate','导入为新聊天',async()=>{
+    if(!current()) {status.textContent='请在当前角色生成结束后操作';return}
+    if(saved) {
+      d.close()
+      if(panel?.dialog.open) panel.close()
+      await e.ctx.openCharacterChat(saved.fileName)
+      return
+    }
+    if(!parsed) return
+    if(parsed.endings) {
+      status.textContent='已合并 · 新增 '+mergeEndings(e,parsed)+' 项，已有记录保留'
+      go.hidden=true
+      panel?.update()
+      return
+    }
+    file.disabled=branch.disabled=go.disabled=true
+    status.textContent='正在创建新聊天…'
+    try {
+      saved=await saveArchive(parsed,branch.selectedIndex,e,n=>{status.textContent='正在保存第 '+n+' 张聊天插图…'})
+      status.textContent='已另存 '+saved.count+' 条消息'+(saved.missing?' · 原包缺少 '+saved.missing+' 张配图':'')
+      go.textContent='打开导入的聊天'
+    } catch(err) {status.textContent='未完成：'+err.message}
+    finally {file.disabled=go.disabled=false;branch.disabled=!!saved}
+  })
+  go.hidden=branch.hidden=true
+  file.onchange=async()=>{
+    const source=file.files[0]
+    parsed=saved=null
+    go.hidden=branch.hidden=true
+    go.textContent='导入为新聊天'
+    branch.disabled=false
+    branch.replaceChildren()
+    caption.textContent=source?.name||'选择对话包或剧情存档'
+    status.textContent=''
+    if(!source) return
+    try {
+      const data=await readArchive(source)
+      if(file.files[0]!==source) return
+      if(data.name&&data.name!==e.data.name) throw Error('这是「'+data.name+'」的存档，请先打开对应的角色卡')
+      if(data.endings) {
+        parsed=data
+        status.textContent=(data.kind==='plot'?'剧本':'经营')+'图鉴 · '+data.endings.length+' 项 → '+e.data.name
+        go.textContent='合并到当前角色图鉴'
+        go.hidden=false
+        return
+      }
+      for(const [i,end] of data.ends.entries()) branch.add(new Option((i?'分支 '+i:'当前路线')+' · '+String(end.text).slice(0,32),String(i)))
+      parsed=data
+      status.textContent=(data.story?'前情摘要与近期对话':'对话包')+' · '+(data.title||e.data.name)+' · 不覆盖当前聊天'
+      branch.hidden=data.ends.length<2
+      go.hidden=false
+      go.scrollIntoView({block:'nearest'})
+    } catch(err) {if(file.files[0]===source) status.textContent='无法读取：'+err.message}
+  }
+  section.append(element('h3','迁移存档'),pick,branch,status,go)
+  return section
 }
 function settings(e,actions) {
   if(document.querySelector('#cica-settings')) return
@@ -86,21 +303,12 @@ function settings(e,actions) {
   d.dataset.backdrop=backdrop(e)
   body.append(stage,choices)
   const file=element('input')
-  file.type='file'
-  file.id='cica-pack'
-  file.accept='.zip'
-  const pick=named('label','cg-file')
-  const filename=element('span','选择本地卡包')
-  const size=element('small','ZIP')
+  const pick=picker(file)
   file.onchange=()=>{
-    const chosen=file.files[0]
-    filename.textContent=chosen?.name||'选择本地卡包'
-    size.textContent=chosen?(chosen.size/1048576).toFixed(1)+' MB':'ZIP'
-    start.disabled=!chosen || !parts.size
+    start.disabled=!file.files.length||!parts.size
     progress.textContent=''
     meter.hidden=true
   }
-  pick.append(icon('folder'),filename,size,file)
   const count=element('small')
   const groupTitle=element('h3','图片与立绘')
   groupTitle.append(count)
@@ -112,9 +320,20 @@ function settings(e,actions) {
   }
   const mode=named('select','cg-mode')
   mode.setAttribute('aria-label','立绘与场景导入方式')
-  mode.append(new Option('静态立绘','still'),new Option('动态立绘与场景','live'))
+  mode.append(new Option('仅静态立绘','still'),new Option('静态立绘 + 动态效果 + 场景','live'))
   mode.value=e.book?'still':'live'
-  body.append(mode)
+  const help=element('p')
+  help.id='cica-mode-help'
+  help.setAttribute('aria-live','polite')
+  mode.setAttribute('aria-describedby',help.id)
+  function explainMode() {
+    help.textContent=!parts.has('sprites')?'勾选「立绘」后，可选择立绘和场景的导入范围。':
+      mode.value==='live'?'已包含静态立绘，只需导入一次。':'想要动态效果和场景？直接选第二项，无需先导入静态立绘。'
+  }
+  categories.addEventListener('change',explainMode)
+  mode.onchange=explainMode
+  explainMode()
+  body.append(mode,help)
   const progress=element('p')
   progress.id='cica-progress'
   progress.setAttribute('role','status')
@@ -158,7 +377,7 @@ function settings(e,actions) {
     finally { control=null; status(); panel?.update() }
   }
   status()
-  body.append(start,cancel,meter,progress)
+  body.append(start,cancel,meter,progress,archivePicker(e,d))
   const foot=element('footer')
   foot.append(drop,done)
   d.append(foot)
@@ -199,6 +418,7 @@ function makePanel(e,actions) {
     p.board?.pause()
     if (history.state?.cicaFrame===token) history.back()
   }
+  p.close=close
   const token=e.uuid()
   const controller=new AbortController()
   const pop=()=>{
@@ -210,7 +430,7 @@ function makePanel(e,actions) {
   p.dispose=()=>{
     controller.abort()
     restoreText()
-    document.querySelector('#cica-settings')?.close()
+    document.querySelector('#cica-settings:not(.cg-bundle)')?.close()
     close()
     dialog.remove()
     bar.remove()
@@ -243,8 +463,8 @@ function makePanel(e,actions) {
     if(!dialog.open || !p.board) return
     const list=rows(e.chat)
     if (waitingGate(list)) list.splice(list.findLastIndex(x=>!x.m.is_user)+1)
-    const chat={id:e.meta.seed,cardId:e.cardId,path:pathOf(list).map(({id,role,text,state,sim,sheet,gate,battle,story,check})=>({id,role,text,state,sim,game:sheet,gate,battle,story,check}))}
-    p.notice=p.board.update(structuredClone({chat,book:e.book,plots:e.plots,moves:e.meta.queue.moves??[],gameBook:e.gameBook,data:e.data,assets:assets(e),
+    const chat={id:e.meta.seed,cardId:e.cardId,path:pathOf(list).map(({id,role,text,state,sim,sheet,gate,battle,story,check,wear,artStyle})=>({id,role,text,state,sim,game:sheet,gate,battle,story,check,wear,artStyle}))}
+    p.notice=p.board.update(structuredClone({chat,book:e.book,plots:e.plots,moves:e.meta.queue.moves??[],gameBook:e.gameBook,data:e.data,assets:assets(e),plotEndings:e.ctx.extensionSettings.cica?.plotEndings?.[e.cardId],
       ops:e.meta.queue.ops.filter(op=>op.op!=='open_day'),generating:e.busy||!!list.at(-1)?.m.is_user}))
     if(p.notice?.waiting) summary.title=p.notice.title
   }

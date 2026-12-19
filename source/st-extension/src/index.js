@@ -3,12 +3,13 @@ import {cleanOps,foldOps} from '../../web/shared/game/sheet.js'
 import { metadata,record,rows,annotate,write } from './st-chat.js'
 import { current,ensureTurn,settle,calculate } from './turn.js'
 import { mirror } from './vars.js'
-import { render } from './bridge.js'
+import { render, installImporter } from './bridge.js'
 
 const context = ()=>SillyTavern.getContext()
 const {eventSource,eventTypes}=context()
 const on = (name,fn)=>eventSource.on(eventTypes[name],fn)
 let active,macro
+on('APP_READY',()=>installImporter(context))
 const input = ()=>document.querySelector('#send_textarea')
 const live = e=>active===e && context().chatMetadata===e.ctx.chatMetadata && context().chatId===e.ctx.chatId
 function game() {
@@ -19,6 +20,8 @@ function game() {
   if (active && live(active) && active.data===card.data) return active
   const features=modules(card.data)
   if(!features) return
+  const copy=ctx.chatMetadata.cica?.importedPlot
+  if(copy?.id) features.plots=[copy,...features.plots.filter(p=>p.id!==copy.id)]
   active={ctx,chat:ctx.chat,data:card.data,cardId:card.avatar,...features,meta:metadata(ctx.chatMetadata,ctx.uuidv4),
     uuid:ctx.uuidv4,busy:false,error:'',get mvu(){return globalThis.Mvu}}
   return active

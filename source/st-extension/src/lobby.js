@@ -5,17 +5,16 @@ import {openBag} from '../../web/game-bag.js'
 import {createSlab} from '../../web/game-slab.js'
 import {raisesOn} from '../../web/game-raise.js'
 import {partyBarFor} from '../../web/sim-board.js'
-import {createSpriteLive} from '../../web/sprite-live.js'
 import {speakerNames,splitLines,latestPlace,matchScene,sceneTime,withoutFolds,usedCgs,normalizePlace,placeKeys,heldGroup} from '../../web/shared/vn.js'
 import {stageAt} from '../../web/shared/stage.js'
 import {takePlotMark,sceneOf} from '../../web/shared/plot.js'
 import {cleanOps,foldOps} from '../../web/shared/game/sheet.js'
 
-export function createLobby(el,host,playCg) {
+export function createLobby(el,host,playCg,portrait) {
   const root=el('div',{class:'cg-lobby',hidden:true})
   document.body.append(root)
-  let ctx,tip,slab,last,chosen='',cursor=0,scene,actors,revision=0
-  const live=createSpriteLive({paused:()=>root.hidden||document.hidden})
+  let ctx,tip,slab,last,chosen='',cursor=0,scene,actors
+  const figures=[]
   const btn=(text,onclick,extra={})=>el('button',{type:'button',text,onclick,...extra})
   const tag=(name,text,cls)=>el(name,{text,class:cls})
   const action=(symbol,text,fn,props={})=>{
@@ -61,24 +60,7 @@ export function createLobby(el,host,playCg) {
       venue:ctx.book?.words?.venue,onClose:()=>{}})
   }
   function release() {
-    revision++
-    for(const canvas of root.querySelectorAll('canvas.vn-live')) live.release(canvas)
-  }
-  function portrait(src,name) {
-    const stamp=revision
-    const img=el('img',{src,alt:name})
-    const layers=ctx.media.lives?.[src]
-    if(layers) img.onload=async()=>{
-      if(stamp!==revision) return
-      const w=img.naturalWidth,h=img.naturalHeight
-      const canvas=await live.picture(src,layers,{width:w,height:h,x:0,y:0,w,h},live.tracks(),{framed:true}).catch(()=>null)
-      if(!canvas) return
-      if(stamp!==revision || !img.isConnected) return live.release(canvas)
-      canvas.setAttribute('aria-label',name)
-      canvas.addEventListener('webglcontextlost',()=>canvas.replaceWith(img),{once:true})
-      img.replaceWith(canvas)
-    }
-    return img
+    for(const figure of figures.splice(0)) figure.release()
   }
   function theatre() {
     const {media,chat}=ctx
@@ -112,7 +94,9 @@ export function createLobby(el,host,playCg) {
       const parts=chosen?[{name:chosen}]:state.members
       actors.replaceChildren(...parts.map(({name,expression})=>{
         const key=full(name),src=media.expressions?.[key]?.[expression]||face(key)
-        return el('figure',{class:!who||who===key?'lit':''},[portrait(src,key)])
+        const figure=portrait(src,key)
+        if(figure) figures.push(figure)
+        return el('figure',{class:!who||who===key?'lit':''},[figure?.node])
       }))
       const line=steps[cursor]
       const speech=/^([^\s：:“”]{1,12})[：:]\s*(?=[“「『"])/.exec(line?.plain??'')
@@ -197,7 +181,7 @@ export function createLobby(el,host,playCg) {
       const chapters=el('nav',{class:'cg-chapters','aria-label':'跳转幕次'},mains.map((s,i)=>{
         const row=btn('',()=>{if(s.id!==scene?.id) configure({story:{at:s.id}})},{disabled:locked()})
         if(s.id===scene?.id) row.setAttribute('aria-current','step')
-        row.append(tag('small',String(i+1)),tag('span',s.title),icon('right'))
+        row.append(tag('small',String(i+1)),tag('span',s.title+(ctx.plotEndings?.[plot.id]?.[s.id]?' · 已达成':'')),icon('right'))
         return row
       }))
       const index=el('details',{},[
@@ -211,15 +195,17 @@ export function createLobby(el,host,playCg) {
     }
     return section
   }
-  function album(art) {
+  function album(art,title='插画集') {
     const gallery=el('dialog',{class:'dialog cg-gallery'})
-    gallery.append(btn('返回',()=>gallery.close()),tag('h2','插画集'))
+    gallery.append(btn('返回',()=>gallery.close()),tag('h2',title))
     const grid=el('div',{class:'cg-grid'})
     for(const cg of art) {
-      const tile=btn('',()=>playCg({...cg,urls:cg.pictures}))
+      const urls=[...new Set([...cg.pictures,...(cg.original??[]),...Object.values(cg.styles??{}).flat()])]
+      const tile=btn('',()=>playCg({...cg,urls}))
       const still=cg.pictures.find(u=>!/[.](webm|mp4)$/i.test(u))
       if(still) tile.append(el('img',{src:still,loading:'lazy',alt:''}))
-      tile.append(tag('span',cg.name))
+      const moving=urls.some(src=>ctx.media.lives?.[src]||/\.(mp4|webm)$/i.test(src))
+      tile.append(tag('span',moving?'▶ '+cg.name:cg.name))
       grid.append(tile)
     }
     gallery.append(grid)
@@ -264,6 +250,7 @@ export function createLobby(el,host,playCg) {
       side.append(btn('本幕插画 · '+cg.name,()=>playCg({...cg,urls:cg.pictures})))
     const foot=el('div',{class:'cg-foot'})
     if(art.length) foot.append(action('picture','插画集 '+art.length,()=>album(art)))
+    if(media.pages?.length) foot.append(action('picture','角色画册',()=>album(media.pages,'角色画册')))
     foot.append(action('settings','图包与设置',host.settings))
     side.append(foot)
     if(expanded) side.querySelector('details')?.setAttribute('open','')

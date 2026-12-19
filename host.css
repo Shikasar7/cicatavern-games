@@ -55,12 +55,14 @@
 }
 #cica-games .cg-rail::before,#cica-window header::before,#cica-settings header::before {
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(0deg,#10242428,#10242408),var(--cg-scene) 50% 28% / auto 280% no-repeat;
-  mask-image:linear-gradient(90deg,transparent 12%,#000 35%,#000 62%,transparent 85%)
+  max-width:460px;margin-inline:auto;
+  /* Keep the artwork and its feathered edges in the same box at every aspect ratio. */
+  background:linear-gradient(0deg,#1024244d,#10242412),var(--cg-scene) center var(--cg-horizon,calc(22% + 14px)) / cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 36%,#000 64%,transparent)
 }
-:is(#cica-games,#cica-window,#cica-settings)[data-backdrop="ferry-lights"] {--cg-scene:url("./ferry-lights.webp")}
+:is(#cica-games,#cica-window,#cica-settings)[data-backdrop="ferry-lights"] {--cg-scene:url("./ferry-lights.webp");--cg-horizon:calc(16% + 17px)}
 #cica-games .cg-rail {min-height:68px;padding:0 8px 0 14px;gap:12px}
-#cica-games .cg-rail::before {background-position:45% 29%;mask-image:linear-gradient(90deg,transparent 22%,#000 35%,#000 49%,transparent 66%)}
+#cica-games .cg-rail::before {inset-inline:7% 16%}
 #cica-games .cg-rail::after,#cica-window header::after,#cica-settings header::after {
   content:"";display:block;order:-1;width:36px;align-self:stretch;flex:none;
   background:var(--cg-lantern) center top / contain no-repeat;
@@ -87,7 +89,8 @@
 #cica-games .cg-note.cg-error {color:#ffc2ad}
 @container cica (max-width: 550px) {
   #cica-games .cg-rail {padding:0 4px 0 9px;gap:8px;min-height:62px}
-  #cica-games .cg-rail::before {background-position:48% 30%;opacity:.58;mask-image:linear-gradient(90deg,transparent 22%,black 45%,transparent 75%)}
+  #cica-games .cg-rail::before {inset-inline:13% 30%;opacity:.6}
+  #cica-games[data-backdrop="ferry-lights"] .cg-rail::before {inset-inline:26% 21%}
   #cica-games .cg-rail::after {width:28px}
   #cica-games .cg-name {font-size:17px!important}
   #cica-games .cg-actions {gap:5px}
@@ -105,7 +108,7 @@
   #cica-games .cg-rail {padding-block:5px}
 }
 @container cica (max-width:340px) {
-  #cica-games .cg-rail::before{background-position:calc(50% - 37px) bottom;opacity:.38}
+  #cica-games .cg-rail::before{opacity:.38}
   #cica-games .cg-rail::after {display:none}
   #cica-games .cg-actions {gap:3px}
   #cica-games .cg-rail.cg-pending {flex-wrap:wrap}
@@ -141,7 +144,7 @@
 #cica-settings {width:min(440px,94vw)!important;height:fit-content!important;max-height:94dvh!important}
 #cica-settings header {padding:0 15px 0 20px;min-height:90px;gap:14px}
 #cica-settings header::after {width:42px}
-#cica-settings header::before {background-position:calc(50% + 56px) 28%;mask-image:linear-gradient(90deg,transparent 36%,black 56%,black 78%,transparent)}
+#cica-settings header::before {inset-inline-start:34%}
 #cica-settings header div {min-width:0;max-width:55%}
 #cica-settings header strong {display:block;font-size:22px!important}
 #cica-settings header small {display:block;color:#d0dacb;font:13px var(--cg-font)!important;margin-top:6px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
@@ -175,6 +178,13 @@
 }
 #cica-settings .cg-backdrops button:hover {filter:brightness(1.15)}
 #cica-settings .cg-file {position:relative;justify-content:flex-start;gap:10px;padding:13px;border:1px dashed #91c2b67a;background:#27413e8c;border-radius:10px}
+#cica-bundle-settings {width:100%;justify-content:center}
+#cica-settings.cg-bundle h3 {border:none;padding-top:0;overflow-wrap:anywhere}
+#cica-settings.cg-bundle p:not(:empty) {margin:12px 0;line-height:1.6}
+#cica-settings #cica-branch[hidden],#cica-settings.cg-bundle :is(select,progress,footer)[hidden] {display:none!important}
+#cica-settings #cica-branch,#cica-settings #cica-migrate {width:100%;margin:10px 0 0}
+#cica-settings #cica-migrate,#cica-settings #cica-play {background:var(--cg-gold);color:var(--cg-ink);font-weight:600!important}
+#cica-settings .cg-file:focus-within {outline:2px solid var(--cg-gold)}
 #cica-settings .cg-file:hover {background:#32534f}
 #cica-settings .cg-file span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cica-settings .cg-file svg {color:#9fdac6;width:22px;height:22px}
@@ -189,6 +199,7 @@
 #cica-settings progress {width:100%;height:6px;accent-color:#85cfb9;margin:12px 0 0}
 #cica-settings p:not(:empty) {margin:6px 0 0;color:#c7ddd7;font-size:13px;overflow-wrap:anywhere}
 #cica-settings p:empty {display:none}
+#cica-settings #cica-mode-help {margin:0 0 12px;line-height:1.5}
 #cica-settings footer {display:flex;gap:6px;align-items:center;border-top:1px solid var(--cg-line);padding:12px 22px;flex:none}
 #cica-settings #cica-delete {border:0;background:transparent;color:#f7b5a2;padding:0}
 #cica-settings #cica-done {margin-left:auto;min-width:85px}
@@ -199,7 +210,7 @@
   #cica-window #cica-wide,#cica-window .cg-sub{display:none!important}
   #cica-window #cica-options{margin-left:auto}
   #cica-settings section{padding-inline:16px}
-  #cica-window header::before {background-position:calc(50% + 23px) 28%;mask-image:linear-gradient(90deg,transparent 35%,#000 55%,transparent 81%)}
+  #cica-window header::before {inset-inline:31% 21%;opacity:.7}
   #cica-settings header div {max-width:48%}
   #cica-window iframe{margin-bottom:env(safe-area-inset-bottom)}
   #cica-settings header::after {width:33px}

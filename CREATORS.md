@@ -1,8 +1,10 @@
-# 制卡者说明：一份规则，两份发行文件
+# 制卡者说明：一份整合包，两端游玩
 
-## 卡片和可选图片分开交付
+**简体中文** · [English](CREATORS.en.md) · [玩家说明](README.md)
 
-在 CicaTavern 编辑游戏规则并导出数据。保留原版发行文件，同时给 ST 玩家一张 PNG 或 JSON 卡；大图另给原始卡包 ZIP，不要把扩展 JS、上传代码、密钥或本机路径塞进卡片。图片由玩家在扩展内选择导入。扩展本身不带任何特定角色的图包。
+## 导出 CicaTavern 整合包
+
+在 CicaTavern 编辑游戏规则并导出原版 ZIP。根目录保留 `cicatavern-pack.json`（`format: cicatavern-card-pack`，`version: 1`）及其 `card` 指向的 `card.png` 或 `card.json`。新建时清单中的 rules、sim 会并入角色卡；剧本和世界书请嵌在卡里。补图不会修改已安装的角色卡。保持清单 `name` 与卡名相同，便于已有角色补图。可另发一张 PNG 或 JSON 供只玩文字的玩家使用。不要把扩展 JS、上传代码、密钥或本机路径塞进卡片。图片由玩家在扩展内选择导入。扩展本身不带任何特定角色的图包。
 
 保留 `data.extensions.cicatavern` 对象，按需组合以下字段：
 

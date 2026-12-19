@@ -1,0 +1,67 @@
+# CicaTavern Games for SillyTavern
+
+[简体中文](README.md) · **English** · [Release notes](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.5) · [34-second demo](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Games-0.2.5.mp4)
+
+Run an inn, fight a duel or follow a branching story in your existing SillyTavern chat. The card defines the gameplay. The extension handles the numbers and sends the outcome to your configured chat model for narration. Ordinary chat cards stay unchanged.
+
+**The interface is in Simplified Chinese.** This guide includes the Chinese labels so you can find the controls. Tested in single-character chats on SillyTavern 1.18.0 and 1.19.1. No separate CicaTavern app or server plugin is required. Bring your own compatible card and model connection. The example cards and their art packs are not included.
+
+[![The management board in SillyTavern, showing an inn, a job board and the day's finances](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/01-inn.jpg)](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Games-0.2.5.mp4)
+
+## Install the extension, then import a card
+
+1. **Install** via SillyTavern → Extensions → Install extension. Paste the repository URL below and reload SillyTavern.
+
+   ```text
+   https://github.com/Shikasar7/cicatavern-games
+   ```
+
+   Alternatively, **unzip the [extension installer](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/cicatavern-games-0.2.5.zip)** into your user's `extensions/` directory. With the default paths, check for `data/default-user/extensions/cicatavern-games/manifest.json` directly inside the extension folder. Do not install both ways.
+2. **Leave the author's card ZIP compressed.** Use the wand beside the message box → **导入 CicaTavern 整合包** (Import bundle), also available in extension settings. Confirm the card name and asset count, then choose **导入角色卡与配图** (Import card and art) → **打开角色卡** (Open card). Follow the author's instructions for lorebook and regex prompts. Finish those prompts before continuing. Enable scripts only if you trust them.
+3. If exactly one installed card has the same name, the default is to add art **without changing the card**. Choose a new card to import revised rules. With multiple matches, the default is a new card; choose a file name to target an existing one. You can also import individual PNG or JSON cards using SillyTavern's normal import. These do not include external artwork.
+4. Connect your chat model. Above the message box, choose **打开盘面** (Open board) for management or **游戏菜单** (Game menu) for other games. On mixed cards, open the board and use the top bar to switch between views.
+
+The extension itself does not require Tavern Helper or MVU. Individual cards may depend on them. With both present, the extension synchronizes variables on the user message and picks up external MVU changes on the next turn.
+
+## Play a turn
+
+- **Management.** Select a location to assign staff, check stock, recruit and resolve events. **打烊** (Close for the day) submits your actions. Any text in the message box becomes your line; if empty, a line is generated for you. Folding the board keeps your pending actions. The bar shows your balance and the day. Use the sliders to adjust automatic bills or disable the game for this card. Re-enable it in extension settings.
+- **Retrying.** If generation fails, leave the input empty and choose **再试一次** (Retry) or **重新生成** (Regenerate). Do not send the same text again. Rolling back deletes the player messages listed for that turn. Recognized opening variables are folded visually under **开场变量**; expanding them does not edit your chat.
+- **Character and party.** Open **角色** (Character) to see stats and, on compatible cards, equipment slots. Manage companion gear under party. Inventory, quests, growth, maps, achievements and pet collection appear only where supported. The card may rename its pet journal. Pending edits can be undone individually before your next message.
+- **Stories.** A default story starts automatically. Otherwise use **继续剧本** (Continue story). Pause, adjust pacing or open **跳转幕次** (Jump to act). The list may contain spoilers. Switching stories starts the selected one from its beginning. Progress uses response markers and actual combat or check results. There is no extra model call to judge a missing marker.
+- **Stage.** Use **沉浸阅读** (Immersive reading) to hide the menu and **显示菜单** or Esc to restore it. Use the arrows to page through recent replies. The two built-in backgrounds work offline and are remembered per card. Imported portraits can follow dialogue or a selected character, with scenes matched by location. Combat and management art appears in those modules rather than in the general gallery.
+- **Combat.** When a story pauses for a check or battle, use **掷骰检定** or **开始战斗**. You can also take on bounties or spar when eligible. Choose commands each round or use **自动** (Auto). After winning, try recruiting if offered, then choose **继续** (Continue). Recruiting can fail. **Do not refresh during battle:** unsubmitted actions exist only on the current page. Review unlocked endings under **结局图鉴** in the ledger.
+
+## Artwork and animation
+
+The full importer reads a v1 `cicatavern-pack.json` at the ZIP root and its referenced `card.png` or `card.json`. New cards receive the manifest's rules and management configuration, retaining embedded stories and lorebooks. Scenes, portraits, expressions, layers, styles and CGs are linked by the manifest. See **角色画册** (Character album) for covers, references, outfits and other extras. Preserved regex, style and read-aloud settings do not enable scripts or override global settings. Loose images and nested ZIPs are not supported.
+
+For selective imports use **图包与设置** (Art and settings). Management cards initially select UI art, avatars and battle art; other cards default to all categories. Select portraits, then **静态立绘 + 动态效果 + 场景** to include static portraits, motion and scenes **in one pass**. Avatars and CGs have separate checkboxes. Use **导入 / 续传** to start or resume. Reopening the same ZIP skips matches by name and size. If an author replaces an image with another of identical size, remove that card's art before reimporting. Closing settings stops further uploads.
+
+Click a guest's avatar or open the stage or album to view animated portraits. Only characters with motion assets move. Without WebGL, layered art falls back to a subtle breathing effect; reduced motion uses still images. Open an unlocked video CG to play it muted on a loop. Thumbnails are previews.
+
+Art is stored in the SillyTavern user's images directory. The index and ending collection live in extension settings. To reclaim storage before uninstalling, use **删除这张卡的图** (Delete this card's artwork). Large imports and saves have not been validated on physical phones.
+
+## Continue a CicaTavern save
+
+Open the same card and version, click the sliders above the message box → **迁移存档** (Migrate save). Check the title, then **导入为新聊天** (Import as new chat). This leaves the original chat intact. Keep the original export.
+
+- **Conversation bundle** (`.tavernchat`, v1): select a branch to import as its own chat, not a swipe. Visible messages, included images, variables, management snapshots, character sheets and story progress carry over. Hidden and deleted turns, model settings, private prompts, plugins and script runtimes do not.
+- **Story save** (`agent-tavern-story` v1 JSON): includes a recap, recent dialogue and the last snapshot. Deleting messages cannot restore earlier management states the file never contained.
+- **Ending collections:** merge `sim-endings.json` and `plot-endings.json` separately. Existing entries are preserved. Check the active card first: these files do not identify it.
+
+Limits: 128 MiB for the conversation header or story JSON, 64 MiB per chat image. Oversized input is rejected rather than truncated. Regenerating old battles and synchronizing third-party variables after migration have not been fully tested.
+
+## Upgrades, older cards and privacy
+
+Back up entire chats and user settings before upgrading. Close open tabs, update the extension or replace the old folder, then reload. Do not keep two copies installed. To uninstall, remove the folder and reload. Message text stays intact. Game state follows messages and swipes in `extra.cica`; drafts and the random seed live in chat metadata under `cica`. Do not edit these fields by hand.
+
+If a legacy card uses the Tavern Helper game script, use **one system per playthrough**. The extension defers to the old script. To switch, back up first, disable only that game script, reload, start a new chat and import the original bundle. Legacy `ctg` saves are not converted. Keep old chats with their original script. Version 0.1.x management saves still use the same fields.
+
+The extension starts at the current reply in an existing chat and does not replay earlier turns. It does not include the full CicaTavern visual novel mode, voice tools, music library, editors or server-side recalculation. Game summaries use context. SillyTavern rewrites the whole chat when saving, so large files may be slow. Messages, character details and game information can reach your configured model. When reporting an issue, include versions, generation mode, reproduction steps and redacted screenshots, never keys or private chats.
+
+## Build and license
+
+See the [card creator guide](CREATORS.en.md). In `source/`, use Node.js 24 and run `npm ci` followed by `npm run verify`. This rebuilds into `source/dist-st/cicatavern-games/` and compares the installation files with the repository root. To build without comparing, use `npm run build`.
+
+[AGPL-3.0-only](LICENSE) · [Credits and third-party notices](NOTICE.md). Include corresponding source when distributing modifications.

@@ -1,3 +1,4 @@
+import {packedCard} from './packed-card.js'
 import {zipData,zipEntries} from '../../web/shared/zip.js'
 import {fullBonds} from '../../web/shared/sim/factions.js'
 import {key} from './st-chat.js'
@@ -6,7 +7,7 @@ const MB=1024*1024
 const bytes=async (file,start,end)=>new Uint8Array(await file.slice(start,end).arrayBuffer())
 export function safe(name,layer=false) {
   return typeof name==='string' && !name.includes('..') && !/[\\:\0]/.test(name) &&
-    /^(images|cgs|sprites|foes|skills|scenes)\/[^/]+\.(webp|png|jpe?g|gif|mp4|webm)$/i.test(name) &&
+    /^(images|cgs|sprites|foes|skills|scenes|roster|look|stickers)\/[^/]+\.(webp|png|jpe?g|gif|mp4|webm)$/i.test(name) &&
     (layer || !/[-_.](?:depth|mask|blink|half)(?:[-_.]|$)/i.test(name))
 }
 // 只把中央目录和当前一项放进内存。把目录偏移改为切片内的 0，条目偏移仍指原文件。
@@ -40,7 +41,7 @@ async function read(file,entry,cap) {
   if(out.length!==entry.size) throw Error('文件不完整：'+entry.name)
   return out
 }
-export async function plan(file,parts) {
+export async function plan(file,parts,full=false) {
   const entries=await directory(file)
   const manifest=JSON.parse(new TextDecoder().decode(await read(file,entries.get('cicatavern-pack.json'),8*MB)))
   if(manifest.format!=='cicatavern-card-pack'||manifest.version!==1) throw Error('不支持的卡包格式')
@@ -48,17 +49,46 @@ export async function plan(file,parts) {
   const add=(group,item,layer=false)=>{
     if(typeof item!=='string') return
     const name=group+'/'+item
-    if(parts.includes(group) && safe(name,layer) && entries.has(name)) files.set(name,entries.get(name))
+    if(parts.includes(group) && safe(name,layer||full) && entries.has(name)) files.set(name,entries.get(name))
   }
   for (const group of ['images','foes','skills']) for(const item of Object.values(manifest[group]??{})) add(group,item)
-  for(const cg of manifest.cgs??[]) for(const item of cg.pictures??[]) add('cgs',item)
+  for(const cg of manifest.cgs??[]) {
+    for(const item of cg.pictures??[]) add('cgs',item)
+    for(const list of Object.values(cg.styles??{})) for(const item of list) add('cgs',item)
+  }
+  if(parts.includes('cover') && manifest.cover && entries.has('cover.jpg')) files.set('cover.jpg',entries.get('cover.jpg'))
+  for(const id of manifest.refs??[]) add('roster',id+'.png',true)
+  for(const pack of Object.values(manifest.stickers??{})) for(const item of pack.items??[]) add('stickers',item.file,true)
+  for(const item of Object.values(manifest.look??{})) add('look',item.file,true)
   for(const scene of manifest.scenes??[]) add('scenes',scene.file)
-  const faces=Object.values(manifest.expressions??{}).flatMap(all=>Object.values(all))
-  for(const sprite of [...Object.values(manifest.sprites??{}),...faces]) {
+  const faces=[manifest.expressions,manifest.outfits].flatMap(group=>Object.values(group??{}).flatMap(all=>Object.values(all)))
+  for(const base of [...Object.values(manifest.sprites??{}),...faces]) for(const sprite of [base,...Object.values(base.styles??{})]) {
     add('sprites',sprite.file)
     if(parts.includes('live')) for(const key of layers) add('sprites',sprite.live?.[key],true)
   }
-  return {manifest,files}
+  return {manifest,files,card:entries.get(manifest.card)}
+}
+// 官方整合包：卡交给 ST 原生导入器，媒体仍逐项读取。不解压到磁盘，也不执行包内脚本。
+export async function bundle(file) {
+  const parts=['images','foes','skills','sprites','cgs','live','scenes','roster','stickers','cover','look']
+  const parsed=await plan(file,parts,true)
+  const {card,manifest}=parsed
+  if(!card || !/^card\.(png|json)$/i.test(card.name)) throw Error('未找到整合包里的 card.png 或 card.json')
+  const groups=parts.filter(k=>k==='live'||manifest[k]!=null||k==='sprites'&&(manifest.expressions||manifest.outfits))
+  return {...parsed,parts:groups}
+}
+export async function importCard(ctx,file,{card,manifest}) {
+  const format=card.name.split('.').at(-1).toLowerCase()
+  const bytes=await read(file,card,64*MB)
+  const form=new FormData()
+  form.append('avatar',packedCard(bytes,format,manifest),card.name)
+  form.append('file_type',format)
+  form.append('user_name',ctx.name1)
+  const response=await fetch('/api/characters/import',{method:'POST',headers:ctx.getRequestHeaders({omitContentType:true}),body:form})
+  if(!response.ok) throw Error('角色卡导入失败：'+response.status)
+  const result=await response.json()
+  if(result.error||!result.file_name) throw Error('酒馆无法读取包内角色卡')
+  return result.file_name+'.png'
 }
 const layers=['depth','mask','blink','half']
 function formatOf(b) {
@@ -79,7 +109,7 @@ function album(e,create=false) {
 }
 export function assets(e) {
   const a=album(e)
-  return a?{roster:a.roster,scenes:a.scenes,lives:a.lives,expressions:a.expressions,images:a.images,sprites:a.sprites,cgs:a.cgs,foes:a.foes,skills:a.skills}:{}
+  return a?{art:a.art,variants:a.variants,extras:a.extras,roster:a.roster,scenes:a.scenes,lives:a.lives,expressions:a.expressions,images:a.images,sprites:a.sprites,cgs:a.cgs,foes:a.foes,skills:a.skills}:{}
 }
 const folder=e=>'cica-'+key(e.cardId).replace(':','-')
 function owned(e,path) {
@@ -103,8 +133,9 @@ function link(a,manifest,parts) {
     const src=url('scenes/'+file)
     return src?[{id,name,aliases,src}]:[]
   })
+  if(parts.includes('sprites')||parts.includes('roster')) a.roster=manifest.roster??[]
+  if(parts.includes('sprites')||parts.includes('cgs')) a.art={styles:manifest.styles,styleVar:manifest.styleVar}
   if(parts.includes('sprites')) {
-    a.roster=(manifest.roster??[]).map(({id,name,aliases,kind,player})=>({id,name,aliases,kind,player}))
     a.lives={}
     const sprite=entry=>{
       if(!entry?.file) return ''
@@ -117,6 +148,10 @@ function link(a,manifest,parts) {
       if(Object.keys(live).length) a.lives[src]=live
       return src
     }
+    const variant=entry=>({src:sprite(entry),styles:Object.fromEntries(Object.entries(entry?.styles??{}).map(([id,row])=>[id,sprite(row)]))})
+    const variants=rows=>Object.fromEntries(Object.entries(rows??{}).map(([key,row])=>[key,variant(row)]))
+    a.variants=a.roster.map(({id,name})=>({id,name,base:variant(manifest.sprites?.[id]),
+      expressions:variants(manifest.expressions?.[id]),outfits:variants(manifest.outfits?.[id])}))
     a.expressions=Object.fromEntries(a.roster.map(({name,id})=>[name,Object.fromEntries(
       Object.entries(manifest.expressions?.[id]??{}).map(([k,entry])=>[k,sprite(entry)]))]))
     a.sprites=Object.fromEntries((manifest.roster??[]).flatMap(person=>{
@@ -124,9 +159,20 @@ function link(a,manifest,parts) {
       return src?[[person.name,src]]:[]
     }))
   }
-  if(parts.includes('cgs')) a.cgs=(manifest.cgs??[]).map(({name,note,motion,aliases,pictures})=>({
-    name,note,motion,aliases,pictures:pictures.map(f=>url('cgs/'+f)).filter(Boolean),
-  })).filter(cg=>cg.pictures.length)
+  if(parts.includes('cgs')) {
+    const pictures=list=>list.map(f=>url('cgs/'+f)).filter(Boolean)
+    a.cgs=(manifest.cgs??[]).map(({name,note,motion,aliases,when,keys,pictures:list,styles})=>({
+      name,note,motion,aliases,when,keys,pictures:pictures(list),
+      styles:Object.fromEntries(Object.entries(styles??{}).map(([id,items])=>[id,pictures(items)])),
+    })).filter(cg=>cg.pictures.length)
+  }
+  const extras=a.extras??={}
+  if(parts.includes('cover')) extras.cover=url('cover.jpg')
+  if(parts.includes('roster')) extras.refs=Object.fromEntries((manifest.refs??[]).map(id=>[id,url('roster/'+id+'.png')]))
+  if(parts.includes('look')) extras.look=Object.fromEntries(Object.entries(manifest.look??{}).map(([name,item])=>[name,{...item,src:url('look/'+item.file)}]))
+  if(parts.includes('stickers')) extras.stickers=Object.fromEntries(Object.entries(manifest.stickers??{}).map(([id,pack])=>[id,{
+    ...pack,items:pack.items.map(item=>({...item,src:url('stickers/'+item.file)})),
+  }]))
 }
 function encoded(data) {
   return new Promise((resolve,reject)=>{
@@ -136,8 +182,18 @@ function encoded(data) {
     reader.readAsDataURL(new Blob([data]))
   })
 }
-export async function upload(e,file,parts,signal,progress) {
-  const {manifest,files}=await plan(file,parts)
+export async function savePicture(e,content) {
+  const format=formatOf(content)
+  const filename='ct-'+crypto.randomUUID()+'.'+format
+  const path=await post(e,'upload',{image:await encoded(content),format,filename,ch_name:folder(e)})
+  if(!owned(e,path)) throw Error('图片返回目录不匹配')
+  return path
+}
+export async function discardPicture(e,path) {
+  if(owned(e,path)) await post(e,'delete',{path})
+}
+export async function upload(e,file,parts,signal,progress,parsed) {
+  const {manifest,files}=parsed??await plan(file,parts)
   const a=album(e,true)
   let sent=0,skipped=0
   try {
@@ -147,10 +203,7 @@ export async function upload(e,file,parts,signal,progress) {
       if(old?.size===entry.size && owned(e,old.path)) skipped++
       else {
         const content=await read(file,entry,64*MB)
-        const format=formatOf(content)
-        const filename='ct-'+crypto.randomUUID()+'.'+format
-        const path=await post(e,'upload',{image:await encoded(content),format,filename,ch_name:folder(e)})
-        if(!owned(e,path)) throw Error('图片返回目录不匹配')
+        const path=await savePicture(e,content)
         a.files[name]={size:entry.size,path}
         // 旧映射在新包完整前继续可用，替换过的文件也列入本卡的删除清单。
         if(owned(e,old?.path)) a.files['retired/'+old.path.split('/').at(-1)]=old
@@ -159,7 +212,7 @@ export async function upload(e,file,parts,signal,progress) {
       progress(sent+skipped,files.size,skipped)
       if((sent+skipped)%20===0) e.ctx.saveSettingsDebounced()
     }
-    if(!signal.aborted && files.size) link(a,manifest,parts)
+    if(!signal.aborted && (files.size||parsed)) link(a,manifest,parts)
   } finally {
     e.ctx.saveSettingsDebounced()
   }
@@ -178,11 +231,24 @@ export async function remove(e,progress,signal) {
       for(const group of ['images','sprites','foes','skills']) {
         for(const [k,src] of Object.entries(a[group]??{})) if(src===item.path) delete a[group][k]
       }
+      if(a.variants||a.extras) {
+        const drop=table=>{
+          for(const [k,value] of Object.entries(table??{})) {
+            if(value===item.path) delete table[k]
+            else if(value && typeof value==='object') drop(value)
+          }
+        }
+        drop(a.variants)
+        drop(a.extras)
+      }
       if(a.scenes) a.scenes=a.scenes.filter(scene=>scene.src!==item.path)
       if(a.lives) delete a.lives[item.path]
       for(const table of [...Object.values(a.lives??{}),...Object.values(a.expressions??{})])
         for(const [k,v] of Object.entries(table)) if(v===item.path) delete table[k]
-      for(const cg of a.cgs) cg.pictures=cg.pictures.filter(src=>src!==item.path)
+      for(const cg of a.cgs) {
+        cg.pictures=cg.pictures.filter(src=>src!==item.path)
+        for(const [id,list] of Object.entries(cg.styles??{})) cg.styles[id]=list.filter(src=>src!==item.path)
+      }
       progress(++i,files.length,0)
       if(i%20===0) e.ctx.saveSettingsDebounced()
     }
