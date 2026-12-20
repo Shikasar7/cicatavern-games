@@ -1,6 +1,6 @@
 # CicaTavern Games for SillyTavern
 
-[简体中文](README.md) · **English** · [52-second gameplay video](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [Quick start](#install-the-extension-then-import-a-card) · [Release notes](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.5)
+[简体中文](README.md) · **English** · [52-second gameplay video](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [Quick start](#install-the-extension-then-import-a-card) · [Release notes](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.8)
 
 Fight alongside a pet, investigate a sealed letter in a martial arts story, or run a roadside inn. **One extension, different games.** Card creators can combine combat, progression, stories and management or use them separately. Ordinary chat cards stay unchanged.
 
@@ -56,12 +56,20 @@ Assign kitchen staff, check stock and open a guest profile to discover their ski
    https://github.com/Shikasar7/cicatavern-games
    ```
 
-   Alternatively, **unzip the [extension installer](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/cicatavern-games-0.2.5.zip)** into your user's `extensions/` directory. With the default paths, check for `data/default-user/extensions/cicatavern-games/manifest.json` directly inside the extension folder. Do not install both ways.
-2. **Leave the author's card ZIP compressed.** Use the wand beside the message box → **导入 CicaTavern 整合包** (Import bundle), also available in extension settings. Confirm the card name and asset count, then choose **导入角色卡与配图** (Import card and art) → **打开角色卡** (Open card). Follow the author's instructions for lorebook and regex prompts. Finish those prompts before continuing. Enable scripts only if you trust them.
-3. If exactly one installed card has the same name, the default is to add art **without changing the card**. Choose a new card to import revised rules. With multiple matches, the default is a new card; choose a file name to target an existing one. You can also import individual PNG or JSON cards using SillyTavern's normal import. These do not include external artwork.
+   Alternatively, **unzip the [extension installer](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.8/cicatavern-games-0.2.8.zip)** into your user's `extensions/` directory. With the default paths, check for `data/default-user/extensions/cicatavern-games/manifest.json` directly inside the extension folder. Do not install both ways.
+2. **Got a PNG?** Follow the [single PNG instructions](#download-artwork-from-a-single-png). **Got a card ZIP?** Leave it compressed. Use the wand beside the message box → **导入 CicaTavern 整合包** (Import bundle), also available in extension settings. Confirm the card name and asset count, then choose **导入角色卡与配图** (Import card and art) → **打开角色卡** (Open card). Follow the author's instructions for lorebook and regex prompts. Finish those prompts before continuing. Enable scripts only if you trust them.
+3. If exactly one installed card has the same name, the default is to add art **without changing the card**. Choose a new card to import revised rules. With multiple matches, the default is a new card; choose a file name to target an existing one. You can also import individual PNG or JSON cards using SillyTavern's normal import. Compatible cards can fetch art separately.
 4. Connect your chat model. Above the message box, choose **打开盘面** (Open board) for management or **游戏菜单** (Game menu) for other games. On mixed cards, open the board and use the top bar to switch between views.
 
 The extension itself does not require Tavern Helper or MVU. Individual cards may depend on them. With both present, the extension synchronizes variables on the user message and picks up external MVU changes on the next turn.
+
+## Download artwork from a single PNG
+
+**New game:** Import the creator’s PNG in SillyTavern’s character manager. Open the card, then select **游戏设置 → 图片与立绘 → 下载或更新配图** (Game settings → Art and portraits → Download or update art). Stills are the default. Tick **同时下载动态 CG** to include video CGs in the same download. You can add videos later without downloading the images again. The button only appears on cards with a media URL and artwork mappings. ZIP bundles still work.
+
+**Already playing from a ZIP?** Back up the character and chats first, especially any edits to the card text or settings. On the original character, use **替换角色** (Replace character) to select the updated PNG, then update the art as above. This replaces the card content. Keep the original character filename so the existing chats and art directory stay linked. **Do not delete the art or character, or create a second card with the same name.** The first migration checks existing files, reuses unchanged art and favors keeping custom or unrecognized artwork from the old bundle.
+
+Open ST via localhost, 127.0.0.1 or HTTPS. The browser contacts the creator’s HTTPS host only after you approve the first prompt. The second shows the version and download size. Only use sources you trust. With a remote ST server, reading existing art and uploading new files also use bandwidth. Select download again to resume. The new set becomes active only after verification succeeds. Switching to stills keeps downloaded videos. **删除这张卡的图** removes the extension’s art for this card, including ZIP imports, but not chats.
 
 ## Play a turn
 
@@ -76,7 +84,7 @@ The extension itself does not require Tavern Helper or MVU. Individual cards may
 
 The full importer reads a v1 `cicatavern-pack.json` at the ZIP root and its referenced `card.png` or `card.json`. New cards receive the manifest's rules and management configuration, retaining embedded stories and lorebooks. Scenes, portraits, expressions, layers, styles and CGs are linked by the manifest. See **角色画册** (Character album) for covers, references, outfits and other extras. Preserved regex, style and read-aloud settings do not enable scripts or override global settings. Loose images and nested ZIPs are not supported.
 
-For selective imports use **图包与设置** (Art and settings). Management cards initially select UI art, avatars and battle art; other cards default to all categories. Select portraits, then **静态立绘 + 动态效果 + 场景** to include static portraits, motion and scenes **in one pass**. Avatars and CGs have separate checkboxes. Use **导入 / 续传** to start or resume. Reopening the same ZIP skips matches by name and size. If an author replaces an image with another of identical size, remove that card's art before reimporting. Closing settings stops further uploads.
+For selective imports use **图包与设置** (Art and settings). Management cards initially select UI art, avatars and battle art; other cards default to all categories. Select portraits, then **静态立绘 + 动态效果 + 场景** to include static portraits, motion and scenes **in one pass**. Avatars and CGs have separate checkboxes. Use **导入 / 续传** to start or resume. When browser hashing is available, the importer skips files with matching recorded hashes and detects changes even if file sizes match. Closing settings stops further uploads.
 
 Click a guest's avatar or open the stage or album to view animated portraits. Only characters with motion assets move. Without WebGL, layered art falls back to a subtle breathing effect; reduced motion uses still images. Open an unlocked video CG to play it muted on a loop. Thumbnails are previews.
 

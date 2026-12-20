@@ -26,7 +26,7 @@ function chunk(keyword,card) {
   view.setUint32(out.length-4,~crc)
   return out
 }
-export function packedCard(bytes,format,manifest) {
+export function packedCard(bytes,format,manifest,transform=withManifest) {
   const decode=new TextDecoder()
   if(format==='json') return new Blob([JSON.stringify(withManifest(JSON.parse(decode.decode(bytes)),manifest))],{type:'application/json'})
   const pieces=[bytes.subarray(0,8)]
@@ -43,7 +43,7 @@ export function packedCard(bytes,format,manifest) {
       const data=new Uint8Array(raw.length)
       for(let i=0;i<raw.length;i++) data[i]=raw.charCodeAt(i)
       const card=JSON.parse(decode.decode(data))
-      pieces.push(chunk(key,withManifest(card,manifest)))
+      pieces.push(chunk(key,transform(card,manifest)))
       found=true
     } else pieces.push(bytes.subarray(pos,end))
     if(type==='IEND' && found) return new Blob(pieces,{type:'image/png'})

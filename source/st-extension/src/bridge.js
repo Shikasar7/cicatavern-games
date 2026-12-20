@@ -1,6 +1,7 @@
 import {readArchive,saveArchive,mergeEndings} from './archive.js'
 import {decorate,icon} from './art.js'
 import {watchVariables} from './variable-view.js'
+import {syncRemote} from './remote.js'
 import {assets,bundle,importCard,upload,remove,remember} from './assets.js'
 import {record,rows,pathOf} from './st-chat.js'
 import {moneyShown} from '../../web/shared/sim/effects.js'
@@ -313,7 +314,17 @@ function settings(e,actions) {
   const groupTitle=element('h3','图片与立绘')
   groupTitle.append(count)
   const categories=named('div','cg-categories')
-  body.append(groupTitle,pick,categories)
+  body.append(groupTitle)
+  const ct=e.data?.extensions?.cicatavern
+  const remote=button('remote','下载或更新配图',()=>run(false,true))
+  const movies=element('input')
+  movies.type='checkbox'
+  if(ct?.asset_manifest_url && ct.asset_bindings?.version===1) {
+    const label=element('label')
+    label.append(movies,' 同时下载动态 CG（不勾选时使用静图）')
+    body.append(remote,label,element('p','下载后保存在当前酒馆。暂停后可继续。下方也可手动导入 ZIP。'))
+  }
+  body.append(pick,categories)
   const parts=new Set(['images','foes','skills',...(!e.book?['sprites','cgs']:[])])
   for(const [label,group] of [['界面图与头像',['images','foes','skills']],['CG',['cgs']],['立绘',['sprites']]]) {
     option(categories,label,parts.has(group[0]),yes=>{for(const k of group) yes?parts.add(k):parts.delete(k);start.disabled=!file.files.length||!parts.size})
@@ -345,9 +356,10 @@ function settings(e,actions) {
   const drop=button('delete','删除这张卡的图',()=>run(true))
   const done=button('done','完成',()=>d.close())
   const status=()=>{
-    const n=Object.keys(prefs.assets?.[e.cardId]?.files??{}).length
+    const n=Object.keys(prefs.assets?.[e.cardId]?.files??{}).filter(k=>!k.startsWith('pending/')&&!k.startsWith('retired/')).length
     count.textContent=n?'已导入 '+n+' 项':'尚未导入'
-    drop.hidden=!n
+    drop.hidden=!Object.keys(prefs.assets?.[e.cardId]?.files??{}).length
+    remote.disabled=movies.disabled=!!control
     drop.disabled=!!control
     cancel.hidden=!control
     start.hidden=!!control
@@ -356,24 +368,39 @@ function settings(e,actions) {
     for (const input of categories.querySelectorAll('input')) input.disabled=!!control
     done.disabled=!!control
   }
-  async function run(deleting) {
+  async function run(deleting,online=false) {
     if(control) return
-    if(!deleting && !file.files.length) {progress.textContent='请先选择卡包';return}
+    if(!deleting && !online && !file.files.length) {progress.textContent='请先选择卡包';return}
     control=new AbortController()
     status()
     progress.textContent=deleting?'正在删除…':'读取中…'
+    if(online) progress.scrollIntoView({block:'nearest'})
     meter.hidden=false
     meter.removeAttribute('value')
-    const tick=(n,total,skipped)=>{
+    const tick=(n,total,skipped,phase)=>{
       meter.max=total
       meter.value=n
-      progress.textContent=n+'/'+total+' · 跳过 '+skipped
+      progress.textContent=phase==='local'?'正在核对本地卡包 '+n+' / '+total:n+'/'+total+' · 跳过 '+skipped
     }
     try {
       if(deleting) await remove(e,tick,control.signal)
+      else if(online) {
+        const ask=async (message,action)=>{
+          if(!e.ctx.callGenericPopup) return confirm(message)
+          const box=element('div')
+          box.className='cica-media-confirm'
+          box.append(element('h3',e.data.name+' · '+action),element('p',message))
+          const result=await e.ctx.callGenericPopup(box,e.ctx.POPUP_TYPE.CONFIRM,'',{okButton:action,cancelButton:'暂不下载'})
+          return result===e.ctx.POPUP_RESULT.AFFIRMATIVE
+        }
+        const ok=await syncRemote(e,movies.checked,control.signal,tick,ask)
+        if(!ok) {progress.textContent='已取消';meter.hidden=true;return}
+      }
       else await upload(e,file.files[0],[...parts,...(parts.has('sprites')&&mode.value==='live'?['live','scenes']:[])],control.signal,tick)
       progress.textContent+=(control.signal.aborted?' · 已暂停':deleting?' · 已删除':' · 已完成')
-    } catch(err) { progress.textContent='未完成：'+err.message }
+    } catch(err) {
+      progress.textContent=control.signal.aborted?'已暂停，可继续下载':'未完成：'+err.message+(online?'。请检查素材站连接和跨域设置。':'')
+    }
     finally { control=null; status(); panel?.update() }
   }
   status()

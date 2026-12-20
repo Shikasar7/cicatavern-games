@@ -25,7 +25,7 @@ export async function directory(file) {
   new DataView(central.buffer).setUint32(central.length-6,0,true)
   return new Map(zipEntries(central,{strict:true}).map(entry=>[entry.name,entry]))
 }
-async function read(file,entry,cap) {
+export async function read(file,entry,cap) {
   if(!entry || entry.size>cap || entry.compressed>cap) throw Error('缺少文件或单项过大：'+(entry?.name??'清单'))
   const chunk=await bytes(file,entry.offset,entry.offset+entry.compressed+131100)
   const out=await zipData(chunk,{...entry,offset:0},async data=>{
@@ -45,6 +45,9 @@ export async function plan(file,parts,full=false) {
   const entries=await directory(file)
   const manifest=JSON.parse(new TextDecoder().decode(await read(file,entries.get('cicatavern-pack.json'),8*MB)))
   if(manifest.format!=='cicatavern-card-pack'||manifest.version!==1) throw Error('不支持的卡包格式')
+  return {manifest,files:mediaFiles(manifest,entries,parts,full),card:entries.get(manifest.card)}
+}
+export function mediaFiles(manifest,entries,parts,full=true) {
   const files=new Map()
   const add=(group,item,layer=false)=>{
     if(typeof item!=='string') return
@@ -66,11 +69,12 @@ export async function plan(file,parts,full=false) {
     add('sprites',sprite.file)
     if(parts.includes('live')) for(const key of layers) add('sprites',sprite.live?.[key],true)
   }
-  return {manifest,files,card:entries.get(manifest.card)}
+  return files
 }
 // 官方整合包：卡交给 ST 原生导入器，媒体仍逐项读取。不解压到磁盘，也不执行包内脚本。
+export const mediaParts=['images','foes','skills','sprites','cgs','live','scenes','roster','stickers','cover','look']
 export async function bundle(file) {
-  const parts=['images','foes','skills','sprites','cgs','live','scenes','roster','stickers','cover','look']
+  const parts=mediaParts
   const parsed=await plan(file,parts,true)
   const {card,manifest}=parsed
   if(!card || !/^card\.(png|json)$/i.test(card.name)) throw Error('未找到整合包里的 card.png 或 card.json')
@@ -91,7 +95,7 @@ export async function importCard(ctx,file,{card,manifest}) {
   return result.file_name+'.png'
 }
 const layers=['depth','mask','blink','half']
-function formatOf(b) {
+export function formatOf(b) {
   const prefix=String.fromCharCode(...b.subarray(0,16))
   if(prefix.startsWith('\x89PNG\r\n\x1a\n')) return 'png'
   if(prefix.startsWith('\xff\xd8\xff')) return 'jpg'
@@ -101,7 +105,7 @@ function formatOf(b) {
   if(prefix.startsWith('\x1aE\xdf\xa3')) return 'webm'
   throw Error('不能识别的图片或视频')
 }
-function album(e,create=false) {
+export function album(e,create=false) {
   const prefs=e.ctx.extensionSettings.cica
   if(!create) return prefs?.assets?.[e.cardId]
   prefs.assets??={}
@@ -112,7 +116,7 @@ export function assets(e) {
   return a?{art:a.art,variants:a.variants,extras:a.extras,roster:a.roster,scenes:a.scenes,lives:a.lives,expressions:a.expressions,images:a.images,sprites:a.sprites,cgs:a.cgs,foes:a.foes,skills:a.skills}:{}
 }
 const folder=e=>'cica-'+key(e.cardId).replace(':','-')
-function owned(e,path) {
+export function owned(e,path) {
   return typeof path==='string' && path.startsWith('/user/images/'+folder(e)+'/') &&
     /^ct-[0-9a-f-]{36}\.(png|webp|jpg|gif|mp4|webm)$/.test(path.split('/').at(-1)) && path.split('/').length===5
 }
@@ -122,7 +126,7 @@ async function post(e,action,body) {
   if(!r.ok) throw Error('图片接口 '+r.status)
   if(action==='upload') return (await r.json()).path
 }
-function link(a,manifest,parts) {
+export function link(a,manifest,parts) {
   const url=name=>a.files[name]?.path
   for(const group of ['images','foes','skills']) if(parts.includes(group))
     a[group]=Object.fromEntries(Object.entries(manifest[group]??{}).flatMap(([name,file])=>{
@@ -192,6 +196,9 @@ export async function savePicture(e,content) {
 export async function discardPicture(e,path) {
   if(owned(e,path)) await post(e,'delete',{path})
 }
+export async function digestOf(data) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
+}
 export async function upload(e,file,parts,signal,progress,parsed) {
   const {manifest,files}=parsed??await plan(file,parts)
   const a=album(e,true)
@@ -200,11 +207,12 @@ export async function upload(e,file,parts,signal,progress,parsed) {
     for(const [name,entry] of files) {
       if(signal.aborted) break
       const old=a.files[name]
-      if(old?.size===entry.size && owned(e,old.path)) skipped++
+      const content=await read(file,entry,64*MB)
+      const zipHash=crypto.subtle?await digestOf(content):null
+      if(zipHash && (old?.zipHash===zipHash || old?.sha256===zipHash) && owned(e,old.path)) skipped++
       else {
-        const content=await read(file,entry,64*MB)
         const path=await savePicture(e,content)
-        a.files[name]={size:entry.size,path}
+        a.files[name]={size:entry.size,path,zipHash}
         // 旧映射在新包完整前继续可用，替换过的文件也列入本卡的删除清单。
         if(owned(e,old?.path)) a.files['retired/'+old.path.split('/').at(-1)]=old
         sent++

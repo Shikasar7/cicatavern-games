@@ -63,3 +63,13 @@ Save this example as UTF-8 JSON and import it through SillyTavern's character ma
 - [ ] Test with and without art. Check portraits, goods, backgrounds, collections and large packs on phones in both orientations.
 - [ ] Test wins, losses, recruitment, checks and regeneration. Ensure status scripts do not award rewards twice.
 - [ ] Disable the extension and confirm that chats remain readable. Remove test chats, personal settings and unlicensed assets before distributing.
+
+## Distribute a single PNG with downloadable art
+
+Keep the game, management and story rules in the PNG. In `data.extensions.cicatavern`, set `asset_manifest_url` to a stable HTTPS manifest URL. Set `asset_bindings.version` to 1 and include the bundle’s mappings for `roster`, `sprites`, `scenes`, `images`, `foes`, `skills` and `cgs` as applicable. Adding a URL alone does not turn an ordinary card into a game.
+
+The manifest’s `version` must be 1–48 ASCII letters, digits, underscores, dots or hyphens. Put images in `files` and optional MP4s under `cgs/` in `videoFiles`. Each entry needs the original relative path including extension (`name`), absolute HTTPS URL on the manifest’s origin (`url`), `format` (png, jpg, webp or mp4), byte count (`size`) and lowercase hexadecimal `sha256`. Provide a still fallback in each video group. For art updates, keep names stable and upload the files before replacing the manifest. Reissue the PNG when rules, filenames or character mappings change.
+
+Allow cross-origin GET from the ST page without cookies. No client upload permission is needed on the media host. Treat URLs as public and never embed keys. Test stills, video, pause and resume, and reopening offline.
+
+For migration from ZIP bundles, use `asset_bindings.originals` to map each current relative path to the original SHA-256 hash or an array of known original hashes. Use `previousNames` to map each current path to an array of older paths for the same artwork. Match by character, image name, expression or CG group at packaging time. Omit uncertain matches. Keep these hashes and aliases in the PNG, not in the mutable server manifest.

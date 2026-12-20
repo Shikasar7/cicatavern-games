@@ -3,7 +3,7 @@
   "js": "index.js",
   "css": "host.css",
   "author": "CicaTavern",
-  "version": "0.2.5",
+  "version": "0.2.8",
   "homePage": "https://github.com/Shikasar7/cicatavern-games",
   "minimum_client_version": "1.18.0",
   "generate_interceptor": "cicaGamesIntercept",
