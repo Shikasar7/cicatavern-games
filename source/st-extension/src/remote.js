@@ -1,6 +1,38 @@
 import {album,digestOf,formatOf,link,mediaFiles,mediaParts,owned,savePicture} from './assets.js'
 
+import {transferOptions,transferFiles,receive} from '../../web/shared/asset-transfer.js'
+import {browserPart} from './asset-parts.js'
+
 const MB=1024**2
+async function fetchMedia(file,opts) {
+  const idle=new AbortController()
+  const signal=AbortSignal.any([opts.signal,idle.signal,AbortSignal.timeout(300000)])
+  let timer
+  function reset() {
+    clearTimeout(timer)
+    timer=setTimeout(()=>idle.abort(),20000)
+  }
+  reset()
+  let reader
+  try {
+    const res=await fetch(file.url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal,
+      headers:opts.prefix?{Range:'bytes='+opts.prefix.length+'-'}:{}})
+    reader=res.body.getReader()
+    async function* body() {
+      for(;;) {
+        const {done,value}=await reader.read()
+        if(done) return
+        reset()
+        yield value
+      }
+    }
+    return await receive(file,{status:res.status,range:res.headers.get('content-range'),body:body()},{...opts,signal})
+  } finally {
+    clearTimeout(timer)
+    await reader?.cancel().catch(()=>{})
+  }
+}
+
 function address(raw,origin) {
   const url=new URL(raw)
   if(url.protocol!=='https:'||url.port||url.username||url.password||url.hash||url.href.length>2048||
@@ -32,10 +64,10 @@ export function remotePlan(binding,source,doc,video) {
     if(typeof name!=='string'||name.length>96||entries.has(name)||entries.size>=4096||
       !['png','webp','jpg','mp4'].includes(format)||!name.toLowerCase().endsWith('.'+format)||
       !Number.isSafeInteger(size)||size<1||size>64*MB||(total+=size)>4096*MB||
-      !/^[a-f0-9]{64}$/.test(sha256)) throw Error('素材条目无效')
+      typeof sha256!=='string'||!/^[a-f0-9]{64}$/.test(sha256)) throw Error('素材条目无效')
     if(typeof url!=='string'||(format==='mp4'&&!name.startsWith('cgs/'))) throw Error('素材地址或视频分类无效')
     address(url,source.origin)
-    entries.set(name,f)
+    entries.set(name,{name,format,size,sha256,url})
   }
   const files=mediaFiles(binding,{has:()=>true,get:name=>entries.get(name)},mediaParts)
   for(const [name,f] of files) {
@@ -90,35 +122,49 @@ export async function syncRemote(e,video,signal,progress,ask=confirm) {
   if(!await ask('连接 '+source.host+' 检查作者的素材清单？该网站会收到你的网络请求。','检查素材清单')) return false
   const doc=JSON.parse(new TextDecoder().decode(await bytes(source.href,4*MB,AbortSignal.any([signal,AbortSignal.timeout(30000)]))))
   const files=remotePlan(ct.asset_bindings,source,doc,video)
+  const {transfer}=transferOptions(doc,source)
+  const sites=[source.host,...(transfer?.mirrors??[]).map(url=>new URL(url).host)].join('、')
   const a=album(e,true)
   const {known,keep}=await inspectAlbum(e,a,files,ct.asset_bindings,signal,progress)
   const missing=new Map()
-  for(const f of files.values()) if(!keep.has(f.name)&&!known.has(f.sha256)) missing.set(f.sha256,f.size)
-  const size=[...missing.values()].reduce((n,v)=>n+v,0)
+  for(const f of files.values()) if(!keep.has(f.name)&&!known.has(f.sha256)) missing.set(f.sha256,f)
+  const size=[...missing.values()].reduce((n,v)=>n+v.size,0)
   const kept=keep.size?'保留 '+keep.size+' 份本地改图或来源未确认的文件。':''
-  const detail=size?'从 '+source.host+' 下载 '+missing.size+' 份（'+(size/MB).toFixed(2)+' MiB），保存到当前酒馆并更新本卡配图？':'已有文件可直接使用，无需下载素材。应用清单？'
+  const detail=size?'从 '+sites+' 下载 '+missing.size+' 份（'+(size/MB).toFixed(2)+' MiB），保存到当前酒馆并更新本卡配图？':'已有文件可直接使用，无需下载素材。应用清单？'
   if(!await ask('素材 '+doc.version+' · '+(video?'含动态 CG':'静态 CG')+'。'+kept+detail,size?'开始下载':'应用配图')) return false
   const next={}
-  let n=0,skipped=0
+  const skipped=files.size-missing.size
+  let n=skipped,received=0,lastTick=0
+  const tick=()=>progress(n,files.size,skipped,'remote',received,size)
+  // ST persists uploads separately. Keep at most two writes active, even on
+  // fast networks, and never race the final mapping switch with a late write.
+  const lanes=[Promise.resolve(),Promise.resolve()]
+  let turn=0
   try {
-    for(const [name,f] of files) {
-      signal.throwIfAborted()
-      let local=keep.get(name)??known.get(f.sha256)
-      if(!local) {
-        const data=await bytes(f.url,f.size,AbortSignal.any([signal,AbortSignal.timeout(300000)]))
-        const hash=await digestOf(data)
-        if(hash!==f.sha256||data.length!==f.size||formatOf(data)!==f.format) throw Error('校验未通过：'+name)
-        signal.throwIfAborted()
-        const path=await savePicture(e,data)
-        local={path,size:f.size,sha256:hash}
-        a.files['pending/'+hash]=local
-        known.set(hash,local)
-      } else skipped++
-      next[name]=local
-      progress(++n,files.size,skipped)
-      if(n%20===0) e.ctx.saveSettingsDebounced()
-    }
+    await transferFiles([...missing.values()],transfer,{
+      signal,fetchFile:fetchMedia,partial:browserPart,
+      progress(bytes){
+        received=bytes
+        if(Date.now()-lastTick>=100){lastTick=Date.now();tick()}
+      },
+      verify:async(f,data)=>await digestOf(data)===f.sha256 && (f.format==='bin'||formatOf(data)===f.format),
+      store(f,data) {
+        const lane=turn++%lanes.length
+        return lanes[lane]=lanes[lane].then(async()=>{
+          signal.throwIfAborted()
+          const path=await savePicture(e,data)
+          const local={path,size:f.size,sha256:f.sha256}
+          a.files['pending/'+f.sha256]=local
+          known.set(f.sha256,local)
+          n++
+          tick()
+          if(n%20===0) e.ctx.saveSettingsDebounced()
+        })
+      },
+    })
     signal.throwIfAborted()
+    for(const [name,f] of files) next[name]=keep.get(name)??known.get(f.sha256)
+    tick()
 
     const candidate={files:next}
     link(candidate,ct.asset_bindings,mediaParts)

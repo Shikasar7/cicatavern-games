@@ -73,3 +73,11 @@ The manifest’s `version` must be 1–48 ASCII letters, digits, underscores, do
 Allow cross-origin GET from the ST page without cookies. No client upload permission is needed on the media host. Treat URLs as public and never embed keys. Test stills, video, pause and resume, and reopening offline.
 
 For migration from ZIP bundles, use `asset_bindings.originals` to map each current relative path to the original SHA-256 hash or an array of known original hashes. Use `previousNames` to map each current path to an array of older paths for the same artwork. Match by character, image name, expression or CG group at packaging time. Omit uncertain matches. Keep these hashes and aliases in the PNG, not in the mutable server manifest.
+
+## Optional bundles, checkpoints and mirrors
+
+In 0.2.9 you can add a top-level `transfer` object with numeric `version` set to 1. Keep the original `files`, `videoFiles` and PNG manifest URL. Older clients and incremental updates still need the individual files.
+
+Each entry in `transfer.bundles` contains a same-origin HTTPS `url`, the bundle's lowercase `sha256`, and `members`, an ordered array of 2–512 distinct file hashes. Concatenate the original media bytes in that order, with no header, and name the result `<sha256>.bin`. Limit each bundle to 12 MiB. Keep images separate from videos and list each hash in at most one bundle. The client uses a bundle only when all members are missing. It checks the bundle, splits by the declared file sizes and verifies each file. If a bundle fails, the client tries individual files.
+
+`transfer.mirrors` accepts up to three HTTPS origins such as `["https://cdn.example.com"]`, without a trailing slash. Serve identical public hash-named objects at identical paths. Allow cross-origin GET and single byte ranges, and expose Content-Range. The extension lists the hosts before downloading and never forwards query strings to mirrors. The manifest stays on the primary origin.

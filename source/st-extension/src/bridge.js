@@ -377,10 +377,11 @@ function settings(e,actions) {
     if(online) progress.scrollIntoView({block:'nearest'})
     meter.hidden=false
     meter.removeAttribute('value')
-    const tick=(n,total,skipped,phase)=>{
+    const tick=(n,total,skipped,phase,received,size)=>{
       meter.max=total
       meter.value=n
-      progress.textContent=phase==='local'?'正在核对本地卡包 '+n+' / '+total:n+'/'+total+' · 跳过 '+skipped
+      progress.textContent=phase==='local'?'正在核对本地卡包 '+n+' / '+total:n+'/'+total+' · 跳过 '+skipped+
+        (size?' · '+(received/1048576).toFixed(1)+' / '+(size/1048576).toFixed(1)+' MiB':'')
     }
     try {
       if(deleting) await remove(e,tick,control.signal)
