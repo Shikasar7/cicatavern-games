@@ -5,6 +5,7 @@ import {syncRemote} from './remote.js'
 import {assets,bundle,importCard,upload,remove,remember} from './assets.js'
 import {record,rows,pathOf} from './st-chat.js'
 import {moneyShown} from '../../web/shared/sim/effects.js'
+import {canResonate} from '../../web/shared/game/resonance.js'
 
 let panel,settingsButton
 const element=(tag,text)=>{
@@ -275,6 +276,7 @@ function settings(e,actions) {
     input.onchange=()=>{fn(input.checked);e.ctx.saveSettingsDebounced()}
     row.append(input)
     container.append(row)
+    return input
   }
   option(body,'在这张卡启用',!prefs.disabled?.[e.cardId],on=>{
     prefs.disabled??={}
@@ -282,6 +284,20 @@ function settings(e,actions) {
     d.close()
     actions.refresh()
   })
+  if(e.gameBook && canResonate(e.gameBook)) {
+    const locked=()=>e.busy || rows(e.chat).at(-1)?.m.is_user ||
+      e.meta.queue.moves?.some(m=>m.op==='partner'||m.op==='resonance') || panel?.board?.battlePending()
+    const toggle=option(body,'契约共鸣（仅这张卡）',e.gameBook.resonanceEnabled,on=>{
+      if(locked() || panel?.e!==e) {toggle.checked=e.gameBook.resonanceEnabled;return}
+      prefs.resonance??={}
+      prefs.resonance[e.cardId]=on
+      e.gameBook.resonanceEnabled=on
+      panel.update()
+    })
+    toggle.dataset.cica='resonance'
+    toggle.disabled=!!locked()
+    body.append(element('small',toggle.disabled?'请先完成本轮战斗或操作再切换。':'每场战斗全队限用一次。关闭后保留练习进度和画册。'))
+  }
   if(e.book) option(body,'新账单自动打开',prefs.auto!==false,on=>{prefs.auto=on})
   const stage=element('h3','舞台背景')
   stage.append(element('small','卡包场景优先'))

@@ -116,6 +116,20 @@ async function inspectAlbum(e,a,files,binding,signal,progress) {
 // Download into the existing ST album. Pending entries survive pauses but are not
 // linked to game views until every selected file has passed verification.
 export async function syncRemote(e,video,signal,progress,ask=confirm) {
+  try {
+    return await downloadRemote(e,video,signal,progress,ask)
+  } catch (error) {
+    const messages={
+      ASSET_CONFIG:'素材分包或备用线路配置无效', ASSET_RANGE:'续传区间不匹配',
+      ASSET_HTTP:'素材站返回 '+error.httpStatus, ASSET_SIZE:'素材超过清单大小',
+      ASSET_SHORT:'素材下载中断', ASSET_CHECKSUM:'素材校验未通过',
+    }
+    if(Object.hasOwn(messages,error.code)) throw new Error(messages[error.code],{cause:error})
+    throw error
+  }
+}
+
+async function downloadRemote(e,video,signal,progress,ask) {
   const ct=e.data.extensions.cicatavern
   const source=address(ct.asset_manifest_url)
   if(!crypto.subtle) throw Error('请在 localhost 或 HTTPS 下打开酒馆以校验素材')

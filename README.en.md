@@ -1,6 +1,6 @@
 # CicaTavern Games for SillyTavern
 
-[简体中文](README.md) · **English** · [52-second gameplay video](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [Quick start](#install-the-extension-then-import-a-card) · [Release notes](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.9)
+[简体中文](README.md) · **English** · [52-second gameplay video](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [Quick start](#install-the-extension-then-import-a-card) · [Release notes](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.10)
 
 Fight alongside a pet, investigate a sealed letter in a martial arts story, or run a roadside inn. **One extension, different games.** Card creators can combine combat, progression, stories and management or use them separately. Ordinary chat cards stay unchanged.
 
@@ -56,7 +56,7 @@ Assign kitchen staff, check stock and open a guest profile to discover their ski
    https://github.com/Shikasar7/cicatavern-games
    ```
 
-   Alternatively, **unzip the [extension installer](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.9/cicatavern-games-0.2.9.zip)** into your user's `extensions/` directory. With the default paths, check for `data/default-user/extensions/cicatavern-games/manifest.json` directly inside the extension folder. Do not install both ways.
+   Alternatively, **unzip the [extension installer](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.10/cicatavern-games-0.2.10.zip)** into your user's `extensions/` directory. With the default paths, check for `data/default-user/extensions/cicatavern-games/manifest.json` directly inside the extension folder. Do not install both ways.
 2. **Got a PNG?** Follow the [single PNG instructions](#download-artwork-from-a-single-png). **Got a card ZIP?** Leave it compressed. Use the wand beside the message box → **导入 CicaTavern 整合包** (Import bundle), also available in extension settings. Confirm the card name and asset count, then choose **导入角色卡与配图** (Import card and art) → **打开角色卡** (Open card). Follow the author's instructions for lorebook and regex prompts. Finish those prompts before continuing. Enable scripts only if you trust them.
 3. If exactly one installed card has the same name, the default is to add art **without changing the card**. Choose a new card to import revised rules. With multiple matches, the default is a new card; choose a file name to target an existing one. You can also import individual PNG or JSON cards using SillyTavern's normal import. Compatible cards can fetch art separately.
 4. Connect your chat model. Above the message box, choose **打开盘面** (Open board) for management or **游戏菜单** (Game menu) for other games. On mixed cards, open the board and use the top bar to switch between views.
@@ -74,6 +74,14 @@ Open ST via localhost, 127.0.0.1 or HTTPS. The browser contacts the creator’s 
 **Faster downloads in 0.2.9**　The extension adjusts concurrency automatically. When a creator provides bundles, the first install combines requests. Updates fetch only changed or missing files. If mirrors are available, review the listed hosts before approving. The extension selects routes based on actual transfer speeds and errors. The original host still serves the manifest.
 
 To resume, reopen the same ST address in the same browser and select **下载或更新配图** again. Files and bundles of at least 1 MiB can resume from a saved checkpoint. Clearing site data, disabling IndexedDB, or using a host without Range support may restart an unfinished file.
+
+## New in 0.2.10
+
+**Pact resonance**　On progression cards with pet resonance configured, open 游戏设置 → 契约共鸣（仅这张卡） (Game settings → Pact resonance, this card only). It follows the creator's setting at first and stays off when the creator sets nothing. Once a pet meets its evolution and bond requirements, finish its practice in the companion book. In battle you choose when to resonate, once per battle for the whole party; auto battle never uses it. Turning it off keeps skills and the album. Finish any battle or pending practice before switching.
+
+**Romance**　Inn romance works as in CicaTavern 3.2.2. When affection is high enough, select 表明心意 (Confess) under 伙计 (Staff). If you never said it, an eligible companion gets one last chance before the final closing, and your choice is settled with that closing. One person per run, or nobody.
+
+**Shared rules**　Management, battle and story rules match CicaTavern 3.2.2: cards can allow capturing named bosses, party records are kept separately, and a changed crop order takes effect after the current harvest.
 
 ## Play a turn
 

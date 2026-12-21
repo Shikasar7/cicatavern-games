@@ -14,7 +14,7 @@ export async function pack(outdir = resolve('dist-st',name), watch = false) {
   const backdrops=['moon-window','ferry-lights'].map(file=>resolve('..',file+'.webp'))
   const shim = resolve('st-extension/shims/browser.js')
   const files = { 'NOTICE.md':'../NOTICE.md', 'CREATORS.md':'../CREATORS.md', 'README.md':'../README.md', LICENSE:'../LICENSE', 'board.html':'../board.html',
-    'folio.css':'../folio.css','lobby.css':'../lobby.css','host.css':'../host.css','style.css':'web/style.css','manifest.json':'../manifest.json' }
+    'folio.css':'../folio.css','lobby.css':'../lobby.css','host.css':'../host.css','style.css':'web/style.css','resonance.css':'web/resonance.css','manifest.json':'../manifest.json' }
   const manifest = JSON.parse(await readFile(files['manifest.json'],'utf8'))
   const options = {
     entryPoints:['st-extension/src/index.js','st-extension/src/board.js'], platform:'browser', format:'esm',

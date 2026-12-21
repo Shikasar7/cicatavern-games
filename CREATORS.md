@@ -2,6 +2,23 @@
 
 **简体中文** · [English](CREATORS.en.md) · [玩家说明](README.md)
 
+## 契约共鸣（0.2.10）
+
+两端共用角色卡的 `data.extensions.cicatavern.game` 规则。完整战斗、开启养成且配置了可用魔宠时，`resonanceEnabled: true` 让这张卡初次加载就开启共鸣。省略开关或设为 false 默认关闭。单独打开开关不会生成魔宠或赋予新技能。
+
+在 `resonances` 中使用同伴名或可收服敌人的名称为键，同名的 `forms` 必须有进化形态。每项需要 `name`、`effect` 和 `lesson`。效果可选 chase、armour、echo 或 dive，分别用于追击、护甲、回复和俯冲。俯冲还需要 `partner` 与对应的变量 `path`。练习题提供 prompt、choices 和从 0 开始的 answer。按技能名提供插画。以下片段可合入已有的 game 配置。
+
+```json
+{
+  "level": "full", "growth": {"level":"rich","raise":true},
+  "companions": {"狼": {}},
+  "forms": {"狼":[{"name":"狼"},{"name":"白狼","at":{"level":2}}]},
+  "resonanceEnabled": true,
+  "resonances": {"狼":{"name":"长歌","effect":"echo","detail":"回合结束时为全队回复生命。",
+    "lesson":[{"prompt":"狼在等你的信号。","choices":["回应长歌","走开"],"answer":0}]}}
+}
+```
+
 ## 导出 CicaTavern 整合包
 
 在 CicaTavern 编辑游戏规则并导出原版 ZIP。根目录保留 `cicatavern-pack.json`（`format: cicatavern-card-pack`，`version: 1`）及其 `card` 指向的 `card.png` 或 `card.json`。新建时清单中的 rules、sim 会并入角色卡；剧本和世界书请嵌在卡里。补图不会修改已安装的角色卡。保持清单 `name` 与卡名相同，便于已有角色补图。可另发一张 PNG 或 JSON 供只玩文字的玩家使用。不要把扩展 JS、上传代码、密钥或本机路径塞进卡片。图片由玩家在扩展内选择导入。扩展本身不带任何特定角色的图包。

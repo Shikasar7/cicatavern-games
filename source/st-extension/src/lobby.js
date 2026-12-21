@@ -48,7 +48,8 @@ export function createLobby(el,host,playCg,portrait) {
   }
   function companion() {
     return slab??=createSlab({el,toast:host.toast,sound:()=>null,hidden:()=>root.hidden||locked(),
-      context:()=>ctx.gameBook?{chat:ctx.chat,book:ctx.gameBook,play,sheet:sheet(),face,ops:ctx.moves}:null,
+      context:()=>ctx.gameBook?{chat:ctx.chat,book:ctx.gameBook,play,sheet:sheet(),face,ops:ctx.moves,
+        skillPicture:name=>ctx.media.skills?.[name]??''}:null,
       addOp:move,undo:()=>move(),openBag:menu})
   }
   function menu(tab='self') {

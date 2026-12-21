@@ -47,6 +47,9 @@ export function combat(el,host,scene) {
   }
   return {
     encounter,
+    pending(tip) {
+      return !!battle || [...progress.keys()].some(key=>key===tip || key.startsWith(tip+':'))
+    },
     close(){
       if(!battle) return false
       battle.close()

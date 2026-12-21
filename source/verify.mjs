@@ -13,6 +13,7 @@ const files=[
   "lobby.css",
   "manifest.json",
   "moon-window.webp",
+  "resonance.css",
   "sim-art/bistro-day.webp",
   "sim-art/bistro-night.webp",
   "sim-art/bistro-tall-day.webp",

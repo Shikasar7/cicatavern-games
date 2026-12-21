@@ -3,7 +3,9 @@
 const MB = 1024 ** 2
 export const bundleLimit = 12 * MB
 const digest = /^[0-9a-f]{64}$/
-const invalid = () => { throw Error('素材分包或备用线路配置无效') }
+// The app and the standalone extension render their own messages.
+const transferError = (code, details) => Object.assign(new Error(code), { code }, details)
+const invalid = () => { throw transferError('ASSET_CONFIG') }
 
 export function transferOptions(doc, source) {
   if (doc.transfer?.version !== 1) return {}
@@ -57,16 +59,16 @@ export async function receive(file, response, { prefix, checkpoint, advance, sig
     // Content-Range may be hidden by CORS. Exact size and digest are checked
     // before use even when the browser cannot expose this header.
     if (range != null && range !== 'bytes ' + prefix.length + '-' + (file.size - 1) + '/' + file.size)
-      throw Object.assign(Error('续传区间不匹配'), { reset: true })
+      throw transferError('ASSET_RANGE', { reset: true })
     out.set(prefix)
     n = prefix.length
-  } else if (response.status !== 200) throw Object.assign(Error('素材站返回 ' + response.status), { reset: response.status === 416 })
+  } else if (response.status !== 200) throw transferError('ASSET_HTTP', { httpStatus: response.status, reset: response.status === 416 })
   let saved = n
   advance(n)
   try {
     for await (const chunk of response.body) {
       signal?.throwIfAborted()
-      if (n + chunk.length > out.length) throw Error('素材超过清单大小')
+      if (n + chunk.length > out.length) throw transferError('ASSET_SIZE')
       out.set(chunk, n)
       n += chunk.length
       advance(n)
@@ -75,7 +77,7 @@ export async function receive(file, response, { prefix, checkpoint, advance, sig
         saved = n
       }
     }
-    if (n !== file.size) throw Error('素材下载中断')
+    if (n !== file.size) throw transferError('ASSET_SHORT')
   } catch (error) {
     if (checkpoint && n > saved && n < file.size) await checkpoint(out.subarray(0, n))
     throw error
@@ -126,7 +128,7 @@ export async function transferFiles(files, options, { signal, fetchFile, verify,
         const data = await fetchFile({ ...file, url }, { prefix, advance, signal, checkpoint: cache?.put })
         if (data.length !== file.size || !await verify(file, data)) {
           await cache?.clear()
-          throw Error('素材校验未通过')
+          throw transferError('ASSET_CHECKSUM')
         }
         const cost = Math.max(1, Date.now() - start) / Math.max(.1, (file.size - (prefix?.length || 0)) / MB)
         line.cost = line.cost ? line.cost * .65 + cost * .35 : cost
@@ -184,7 +186,7 @@ export async function transferFiles(files, options, { signal, fetchFile, verify,
       inflight++
       large += big
       reserved += file.size
-      const work = run(file).catch(e => { failure ??= e }).finally(() => {
+      const work = run(file).catch(e => { if (failure == null) failure = e }).finally(() => {
         pending.delete(work)
         inflight--
         large -= big

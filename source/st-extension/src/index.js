@@ -18,7 +18,7 @@ function game() {
   if (ctx.groupId!=null || !ctx.chatId || !card || card.shallow || ctx.extensionSettings.cica?.disabled?.[card.avatar]) return
   if(!card.data?.extensions?.cicatavern || legacyOwner(ctx,card)) return
   if (active && live(active) && active.data===card.data) return active
-  const features=modules(card.data)
+  const features=modules(card.data,ctx.extensionSettings.cica,card.avatar)
   if(!features) return
   const copy=ctx.chatMetadata.cica?.importedPlot
   if(copy?.id) features.plots=[copy,...features.plots.filter(p=>p.id!==copy.id)]
@@ -95,14 +95,15 @@ async function resolveFight(e,tip,game,op) {
   e.error=''
   await e.ctx.generate('normal')
 }
-async function generate(e,retry=false) {
+async function generate(e,retry=false,heartId='') {
   if (!live(e) || e.busy) return
   const box=input()
   if (retry && box.value.trim()) return issue(e,'请先移走输入框草稿，再试一次')
   if (!retry) {
     if (current(e)?.gate) throw Error('请先处理故事中的检定或战斗')
     if (rows(e.chat).at(-1)?.m.is_user) return
-    const ops=[...e.meta.queue.ops.filter(op=>op.op!=='open_day'),{op:'open_day'}]
+    // 最后一天选的情缘人选跟着打烊一起交给引擎，丢了就只剩普通结局
+    const ops=[...e.meta.queue.ops.filter(op=>op.op!=='open_day'),{op:'open_day',...(typeof heartId==='string'&&heartId?{heartId}:{})}]
     const {turn}=calculate(e,rows(e.chat),ops,box.value)
     if (!turn.openedDay) throw Error('当前还不能打烊')
     await queue(e,ops)
@@ -135,7 +136,7 @@ function draw(e,received=false) {
   if (!e) return render(null)
   if (!live(e)) return
   const safe=fn=>(...args)=>Promise.resolve().then(()=>fn(...args)).catch(err=>{issue(e,err);draw(e)})
-  render(e,{configure:safe((...args)=>configure(e,...args)),queue:safe(ops=>queue(e,ops)),send:safe(()=>generate(e)),fight:safe((...args)=>resolveFight(e,...structuredClone(args))),retry:safe(()=>generate(e,true)),
+  render(e,{configure:safe((...args)=>configure(e,...args)),queue:safe(ops=>queue(e,ops)),send:safe(heartId=>generate(e,false,heartId)),fight:safe((...args)=>resolveFight(e,...structuredClone(args))),retry:safe(()=>generate(e,true)),
     undo:safe(()=>undo(e)),stop:()=>e.ctx.stopGeneration(),refresh:()=>activate()},received)
 }
 async function activate() {

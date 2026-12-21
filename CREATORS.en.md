@@ -2,6 +2,23 @@
 
 [简体中文](CREATORS.md) · **English** · [Player guide](README.en.md)
 
+## Pact resonance (0.2.10)
+
+Both apps read the same `data.extensions.cicatavern.game` rules on the card. With full battles, progression on and at least one usable pet, `resonanceEnabled: true` turns resonance on the first time the card loads. Leave it out or set it to false to keep it off by default. The switch alone does not create pets or grant skills.
+
+Key `resonances` by a companion name or the name of a capturable enemy. The matching `forms` entry must include an evolved form. Each entry needs `name`, `effect` and `lesson`. Effects are chase, armour, echo or dive (follow-up attack, armour, healing and dive). Dive also needs `partner` and the matching variable `path`. Practice questions take prompt, choices and a zero-based answer. Supply illustrations by skill name. Merge a snippet like this into your existing game settings:
+
+```json
+{
+  "level": "full", "growth": {"level":"rich","raise":true},
+  "companions": {"狼": {}},
+  "forms": {"狼":[{"name":"狼"},{"name":"白狼","at":{"level":2}}]},
+  "resonanceEnabled": true,
+  "resonances": {"狼":{"name":"长歌","effect":"echo","detail":"回合结束时为全队回复生命。",
+    "lesson":[{"prompt":"狼在等你的信号。","choices":["回应长歌","走开"],"answer":0}]}}
+}
+```
+
 ## Package the card
 
 Export the original ZIP from CicaTavern. Keep `cicatavern-pack.json` at the root with `format: cicatavern-card-pack`, `version: 1` and a `card` entry pointing to `card.png` or `card.json`. New cards inherit the manifest's rules and management data. Embed lorebooks and stories in the card itself. Match the manifest name to the card name so players can add art later. Adding art does not replace an installed card's rules.

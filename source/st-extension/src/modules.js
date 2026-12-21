@@ -1,6 +1,7 @@
 import {cleanSimBook,simOn} from '../../web/shared/sim/archetypes.js'
 import {cleanPlots,fitProgress,startProgress,sceneOf,plotBlock,takePlotMark,applyMark,cleanPace,applySet} from '../../web/shared/plot.js'
 import {rulesOf} from './rules.js'
+import {canResonate} from '../../web/shared/game/resonance.js'
 
 // 旧助手脚本拥有自己的拦截器和 variables[].ctg，绝不能让两边同时记账。
 export function legacyOwner(ctx,card,legacy=globalThis.__ctg) {
@@ -35,11 +36,14 @@ function cardPlots(list) {
   })))
 }
 
-export function modules(data) {
+export function modules(data,prefs,cardId) {
   const ct=data?.extensions?.cicatavern
   if(!ct) return null
   const book=ct.sim && simOn(cleanSimBook(ct.sim))?ct.sim:null
   const gameBook=rulesOf(data)
+  // Never mutate the imported card. A local choice belongs to this card in this ST profile.
+  if(gameBook && canResonate(gameBook) && cardId && typeof prefs?.resonance?.[cardId]==='boolean')
+    gameBook.resonanceEnabled=prefs.resonance[cardId]
   const plots=cardPlots(ct.plots)
   if(!book && !gameBook && !plots.length) return null
   return {book,gameBook,plots}

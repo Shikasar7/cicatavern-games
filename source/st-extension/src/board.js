@@ -165,7 +165,7 @@ window.cicaBoard={
     board=createSimBoard({
       el,page,home:()=>box,toast:message=>host.toast(String(message)),job:()=>ctx?.generating,
       onStop:()=>host.stop(),getContext:()=>ctx,setOps:ops=>host.queue(structuredClone(ops)),
-      onOpenDay:()=>host.send(),onOpenSettings:()=>host.settings(),faceFor:name=>media.sprites?.[name]??'',pictureFor:name=>media.images?.[name]??'',
+      onOpenDay:closing=>host.send(closing?.heartId),onOpenSettings:()=>host.settings(),faceFor:name=>media.sprites?.[name]??'',pictureFor:name=>media.images?.[name]??'',
       livesOn:motionOn,portraitFor:name=>portrait(media.sprites?.[name],name),
       momentCg,playCg,sound:()=>null,
       endingsSeen:async ()=>structuredClone(host.endings()),boutFor:(op,opt)=>fights.encounter(ctx,op,opt),
@@ -176,6 +176,7 @@ window.cicaBoard={
     new MutationObserver(()=>{if(!hub && !board.isOpen() && !document.hidden) host.close()}).observe(board.root,{attributes:true,attributeFilter:['class']})
   },
   update,back,toggleHub,
+  battlePending(){return fights?.pending(ctx?.chat.path.at(-1)?.id)},
   encounter(){
     const gate=ctx.chat.path.at(-1)?.gate
     if(gate?.kind!=='battle') return
