@@ -1,4 +1,5 @@
 import {createSimBoard,previewSimFor} from '../../web/sim-board.js'
+import {TOUR_LATER} from '../../web/sim-tour.js'
 import {createLobby} from './lobby.js'
 import {createSpriteLive} from '../../web/sprite-live.js'
 import {playCg as playOriginal} from '../../web/game-look.js'
@@ -186,7 +187,8 @@ window.cicaBoard={
   },
   pause() {
     fights?.close()
-    for(const modal of document.querySelectorAll('dialog[open]')) closeModal(modal)
+    // 引导没看完就收起盘面，不算看过，下次再开还会出来
+    for(const modal of document.querySelectorAll('dialog[open]')) modal.matches('.sim-tour')?modal.close(TOUR_LATER):closeModal(modal)
     lobby.pause()
     if(ctx?.rawBook) {hub=false;host.view(false);board.hide()}
   },

@@ -3556,8 +3556,8 @@ const countGoods = stock => stock.reduce((sum, item) => (forSale(item) ? sum + i
       }
       const body = top ? root.querySelector('.sim-side-body') : null
       if (body) body.scrollTop = top
-      // The first time a board is opened on this device.
-      if (!tourSeen() && !ctx.generating && !ended) setTimeout(startTour, 350)
+      // The first time this card's board is opened, on the venue's first day.
+      if (ctx.preview.day === 1 && !tourSeen(ctx.chat?.cardId) && !ctx.generating && !ended) setTimeout(startTour, 350)
     }
     drawnTab = activeTab
     // The curtain, while a turn is written.
@@ -3606,7 +3606,7 @@ const countGoods = stock => stock.reduce((sum, item) => (forSale(item) ? sum + i
     if (!ctx?.preview || document.querySelector('dialog[open]')) return
     const { theme, look } = lookedAt(ctx.book)
     openSimTour({
-      el, theme, look,
+      el, theme, look, card: ctx.chat?.cardId,
       steps: tourSteps({ book: ctx.book, preview: ctx.preview, moneyShown }),
       board: () => root,
       opens: tab => {
@@ -3625,9 +3625,9 @@ const countGoods = stock => stock.reduce((sum, item) => (forSale(item) ? sum + i
   return {
     root,
     refresh,
-    /** A venue's story opened before its first turn: the walk round it, unless this device has had it. */
+    /** A venue's story opened before its first turn: the walk round it, unless it was had for this card. */
     welcome(options) {
-      if (!tourSeen() && !swap.pick()) startTour(options)
+      if (!tourSeen(getContext()?.chat?.cardId) && !swap.pick()) startTour(options)
     },
     reset() {
       expanded = ledgerOpen = billOpen = queueOpen = deedsOpen = false

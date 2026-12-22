@@ -3,6 +3,7 @@ import {decorate,icon} from './art.js'
 import {watchVariables} from './variable-view.js'
 import {syncRemote} from './remote.js'
 import {updateRow} from './update.js'
+import {tourKey} from '../../web/sim-tour.js'
 import {assets,bundle,importCard,upload,remove,remember} from './assets.js'
 import {record,rows,pathOf} from './st-chat.js'
 import {moneyShown} from '../../web/shared/sim/effects.js'
@@ -468,6 +469,8 @@ export async function offerArt(e) {
   } finally {asking=false}
 }
 export function forgetArt(ctx,avatar) {
+  // 删掉再导入同名卡，算新的一张：引导也重新来一遍
+  if(avatar) try {localStorage.removeItem(tourKey(avatar))} catch { /* 禁用本地存储 */ }
   const asked=ctx.extensionSettings.cica?.artAsked
   if(!asked?.[avatar]) return
   delete asked[avatar]

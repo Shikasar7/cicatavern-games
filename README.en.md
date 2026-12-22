@@ -87,6 +87,8 @@ Your SillyTavern server contacts GitHub for this. No chat or character content i
 
 **One-click and automatic updates**　See "Updating the extension" above.
 
+**Tour for each card**　Management cards show a short tour the first time you open the board on day one, once per card. Close the board halfway and it comes back next time. Select **怎么玩** (How to play) on the board to see it again.
+
 **Artwork prompt**　The first time you open a card imported from a single PNG, the extension asks whether to download its art. It asks once per card, and not for cards that already have art.
 
 ## New in 0.2.10
