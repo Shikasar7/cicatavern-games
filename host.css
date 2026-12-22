@@ -179,6 +179,10 @@
 #cica-settings .cg-backdrops button:hover {filter:brightness(1.15)}
 #cica-settings .cg-file {position:relative;justify-content:flex-start;gap:10px;padding:13px;border:1px dashed #91c2b67a;background:#27413e8c;border-radius:10px}
 #cica-bundle-settings {width:100%;justify-content:center}
+#cica-update {display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:4px 0}
+#cica-update>span {margin-right:auto}
+#cica-update .menu_button {margin:0;width:auto}
+#cica-update label,.cica-media-confirm label {display:flex;align-items:center;gap:6px;cursor:pointer}
 #cica-settings.cg-bundle h3 {border:none;padding-top:0;overflow-wrap:anywhere}
 #cica-settings.cg-bundle p:not(:empty) {margin:12px 0;line-height:1.6}
 #cica-settings #cica-branch[hidden],#cica-settings.cg-bundle :is(select,progress,footer)[hidden] {display:none!important}

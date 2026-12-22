@@ -4,12 +4,16 @@ import { metadata,record,rows,annotate,write } from './st-chat.js'
 import { current,ensureTurn,settle,calculate } from './turn.js'
 import { mirror } from './vars.js'
 import { render, installImporter, offerArt, forgetArt } from './bridge.js'
+import { daily } from './update.js'
 
 const context = ()=>SillyTavern.getContext()
 const {eventSource,eventTypes}=context()
 const on = (name,fn)=>eventSource.on(eventTypes[name],fn)
 let active,macro
-on('APP_READY',()=>installImporter(context))
+on('APP_READY',()=>{
+  installImporter(context)
+  void daily(context())
+})
 const input = ()=>document.querySelector('#send_textarea')
 const live = e=>active===e && context().chatMetadata===e.ctx.chatMetadata && context().chatId===e.ctx.chatId
 function game() {

@@ -1,6 +1,6 @@
 # CicaTavern 游戏 · SillyTavern 通用游戏扩展
 
-**简体中文** · [English](README.en.md) · [52 秒玩法实录](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [快速安装](#先装扩展再导入角色) · [版本说明](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.11)
+**简体中文** · [English](README.en.md) · [52 秒玩法实录](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [快速安装](#先装扩展再导入角色) · [版本说明](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.3.0)
 
 带上魔宠打一场回合战，在武侠剧本里追一封密信，或是招伙计、开客栈。**同一个扩展，换卡就能换玩法。** 卡作者可以单独启用战斗、养成、剧本或经营，也可以把它们放在同一张卡里。普通聊天卡不会出现游戏栏。
 
@@ -58,7 +58,7 @@
    https://github.com/Shikasar7/cicatavern-games
    ```
 
-   也可以解压[扩展安装包](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.11/cicatavern-games-0.2.11.zip)，将整个 `cicatavern-games` 放入 ST 数据目录对应用户的 `extensions/`。默认路径是 `data/default-user/extensions/cicatavern-games/manifest.json`，不要再套一层。刷新 ST。
+   也可以解压[扩展安装包](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.3.0/cicatavern-games-0.3.0.zip)，将整个 `cicatavern-games` 放入 ST 数据目录对应用户的 `extensions/`。默认路径是 `data/default-user/extensions/cicatavern-games/manifest.json`，不要再套一层。刷新 ST。
 2. **拿到单张 PNG**，请看[单卡配图](#用单张-png-下载配图)。**拿到角色 ZIP**，在输入框旁点魔杖 → **导入 CicaTavern 整合包**（或从扩展设置进入）。直接选原版 ZIP，不必解压。核对卡名和素材数，点「导入角色卡与配图」，完成后点「打开角色卡」。只有一张同名卡时默认「只导入配图 · 保留原卡」；要另存新版请在下拉框选新建。多张同名卡默认新建，可按文件名指定补图目标。只有 PNG 或 JSON 时仍可用 ST 的角色导入。按制卡者说明处理内嵌世界书和正则询问，未处理完页面会停在选择途中。只启用可信的脚本。
 3. 有经营的卡：输入框上方点「打开盘面」。先点场地排人，再看库房、招募和待处理事件。选择「打烊」提交。已有输入文字会保留作为本轮发言；空输入自动生成一句。需要你自行连接 ST 的聊天模型。
 4. 店名下方显示天数和余额。「打开盘面」进入经营，右侧滑杆图标可直接打开设置。开场白末尾可识别的变量段默认收起，点「开场变量」可展开查看，不会改动消息或存档。收起盘面不丢操作。「设置」可关闭自动弹账单或单独停用此卡；停用后从 ST 扩展设置重新启用。生成失败时留空点「再试一次」或「重新生成」，不要重复输入。撤回会删除本轮列出的玩家消息。
@@ -76,7 +76,17 @@
 
 下载中断后，用同一浏览器打开同一 ST 地址，再点「下载或更新配图」。至少 1 MiB 的文件或分包可以从浏览器保存的断点续传。清理站点数据、禁用 IndexedDB 或服务器不支持 Range 时，未完成的文件可能需要从头下载。
 
-## 0.2.11 新增
+## 更新扩展
+
+用仓库地址安装的，每天第一次打开酒馆时会检查一次新版。有新版就问一句，点「更新」后自动下载并刷新页面。勾选「以后自动更新」就不再问。输入框有草稿或正在回复时不会自己刷新，会留一条提示，点它才刷新。也可以在 ST 顶栏的扩展面板里找到「CicaTavern 游戏」那一行，点「检查更新」或勾选「自动更新」。
+
+检查和更新由 ST 服务器连接 GitHub，不发送聊天和角色内容。更新只换扩展程序，聊天、存档和配图不变。
+
+**从更早的版本升上来，要先手动更新一次：** 打开「扩展 → 管理扩展程序」，点「CicaTavern 游戏」旁的更新按钮，再刷新。提示失败多半是扩展文件被改过，删掉它再用仓库地址重装。用 ZIP 装的没有更新来源，也要这样重装一次。装给所有人的那份，只有管理员能更新。
+
+## 0.3.0 新增
+
+**一键更新和自动更新**　见上面的「更新扩展」。
 
 **导入后询问下载配图**　只有单张 PNG 的卡，第一次打开时会问要不要下载配图，每张卡只问一次。已经装过配图的卡不会问。
 

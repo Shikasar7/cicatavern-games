@@ -1,6 +1,6 @@
 # CicaTavern Games for SillyTavern
 
-[简体中文](README.md) · **English** · [52-second gameplay video](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [Quick start](#install-the-extension-then-import-a-card) · [Release notes](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.2.11)
+[简体中文](README.md) · **English** · [52-second gameplay video](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.5/CicaTavern-Gameplay.mp4) · [Quick start](#install-the-extension-then-import-a-card) · [Release notes](https://github.com/Shikasar7/cicatavern-games/releases/tag/v0.3.0)
 
 Fight alongside a pet, investigate a sealed letter in a martial arts story, or run a roadside inn. **One extension, different games.** Card creators can combine combat, progression, stories and management or use them separately. Ordinary chat cards stay unchanged.
 
@@ -56,7 +56,7 @@ Assign kitchen staff, check stock and open a guest profile to discover their ski
    https://github.com/Shikasar7/cicatavern-games
    ```
 
-   Alternatively, **unzip the [extension installer](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.2.11/cicatavern-games-0.2.11.zip)** into your user's `extensions/` directory. With the default paths, check for `data/default-user/extensions/cicatavern-games/manifest.json` directly inside the extension folder. Do not install both ways.
+   Alternatively, **unzip the [extension installer](https://github.com/Shikasar7/cicatavern-games/releases/download/v0.3.0/cicatavern-games-0.3.0.zip)** into your user's `extensions/` directory. With the default paths, check for `data/default-user/extensions/cicatavern-games/manifest.json` directly inside the extension folder. Do not install both ways.
 2. **Got a PNG?** Follow the [single PNG instructions](#download-artwork-from-a-single-png). **Got a card ZIP?** Leave it compressed. Use the wand beside the message box → **导入 CicaTavern 整合包** (Import bundle), also available in extension settings. Confirm the card name and asset count, then choose **导入角色卡与配图** (Import card and art) → **打开角色卡** (Open card). Follow the author's instructions for lorebook and regex prompts. Finish those prompts before continuing. Enable scripts only if you trust them.
 3. If exactly one installed card has the same name, the default is to add art **without changing the card**. Choose a new card to import revised rules. With multiple matches, the default is a new card; choose a file name to target an existing one. You can also import individual PNG or JSON cards using SillyTavern's normal import. Compatible cards can fetch art separately.
 4. Connect your chat model. Above the message box, choose **打开盘面** (Open board) for management or **游戏菜单** (Game menu) for other games. On mixed cards, open the board and use the top bar to switch between views.
@@ -75,7 +75,17 @@ Open ST via localhost, 127.0.0.1 or HTTPS. The browser contacts the creator’s 
 
 To resume, reopen the same ST address in the same browser and select **下载或更新配图** again. Files and bundles of at least 1 MiB can resume from a saved checkpoint. Clearing site data, disabling IndexedDB, or using a host without Range support may restart an unfinished file.
 
-## New in 0.2.11
+## Updating the extension
+
+If you installed from the repository URL, the extension checks for a new version the first time you open SillyTavern each day. When there is one, it asks once: **更新** (Update) downloads it and reloads the page. Tick **以后自动更新** (Update automatically from now on) to skip the question. It never reloads over an unsent draft or a running reply; it leaves a notice to click instead. You can also open the extensions panel and use **检查更新** (Check for updates) or **自动更新** (Automatic updates) on the CicaTavern 游戏 row.
+
+Your SillyTavern server contacts GitHub for this. No chat or character content is sent. Only the extension itself changes; chats, saves and art stay as they are.
+
+**Coming from an earlier version, update by hand once:** open Extensions → Manage extensions, select the update button next to CicaTavern 游戏, then reload. If it fails, the extension's files were probably edited: delete it and install again from the repository URL. Copies installed from a ZIP have no update source and need the same one-time reinstall. A copy installed for all users can only be updated by an admin.
+
+## New in 0.3.0
+
+**One-click and automatic updates**　See "Updating the extension" above.
 
 **Artwork prompt**　The first time you open a card imported from a single PNG, the extension asks whether to download its art. It asks once per card, and not for cards that already have art.
 

@@ -2,6 +2,7 @@ import {readArchive,saveArchive,mergeEndings} from './archive.js'
 import {decorate,icon} from './art.js'
 import {watchVariables} from './variable-view.js'
 import {syncRemote} from './remote.js'
+import {updateRow} from './update.js'
 import {assets,bundle,importCard,upload,remove,remember} from './assets.js'
 import {record,rows,pathOf} from './st-chat.js'
 import {moneyShown} from '../../web/shared/sim/effects.js'
@@ -64,7 +65,7 @@ export function installImporter(context) {
   document.querySelector('#extensionsMenu')?.append(menu)
   const item=button('bundle-settings',label,menu.onclick)
   item.className='menu_button menu_button_icon interactable'
-  document.querySelector('#extensions_settings')?.append(item)
+  document.querySelector('#extensions_settings')?.append(item,updateRow(context))
 }
 function openBundle(context) {
   if(document.querySelector('#cica-settings')) return
