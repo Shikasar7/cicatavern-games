@@ -1,4 +1,13 @@
 /* 夜渡：舞台与菜单只在扩展 iframe 内使用。 */
+.cg-opening {position:fixed;inset:0;display:flex;flex-direction:column;background:#10191b;color:#f3ead6;font:15px/1.6 var(--ui)}
+.cg-opening[hidden],.cg-opening [hidden] {display:none!important}
+.cg-opening-body {flex:1;min-height:0;overflow:auto;padding:12px 12px 4px}
+.cg-opening .cover-wrap {max-width:1040px;margin:0 auto}
+.cg-opening .cover-hint {display:none}
+.cg-opening footer {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #a3c7b93b}
+.cg-opening footer p {margin:0;font-size:13px;opacity:.8;flex:1 1 220px}
+.cg-opening footer div {display:flex;gap:8px;margin-left:auto}
+.cg-opening footer button {min-height:42px}
 .stage[hidden],.cg-lobby[hidden],.slab-seal {display:none!important}
 .cg-lobby {
   --paper:#fcf3df;--jade:#97dfc7;--gold:#efcf94;--quiet:#adc5bf;--rim:#a3c7b93b;

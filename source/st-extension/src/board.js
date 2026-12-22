@@ -1,6 +1,7 @@
 import {createSimBoard,previewSimFor} from '../../web/sim-board.js'
 import {TOUR_LATER} from '../../web/sim-tour.js'
 import {createLobby} from './lobby.js'
+import {createOpening} from './opening.js'
 import {createSpriteLive} from '../../web/sprite-live.js'
 import {playCg as playOriginal} from '../../web/game-look.js'
 import {illustrate} from './collection.js'
@@ -29,7 +30,7 @@ export function el(tag,attrs={},children=[]) {
 }
 const page=document.querySelector('.stage')
 const box=document.querySelector('.composer-box')
-let ctx,board,host,fights,lobby,media={},hub=false
+let ctx,board,host,fights,lobby,opening,media={},hub=false
 function sexOf(state,name,depth=0) {
   if(!name || !state || typeof state!=='object' || Array.isArray(state) || depth>3) return ''
   const person=state[name]
@@ -120,6 +121,12 @@ function update(snapshot) {
   const view=book?previewSimFor(chat,book,ops,sources):{}
   ctx={...view,plotEndings:snapshot.plotEndings,plots,moves,gameBook,sources,media,rawBook:book,cover:data.extensions?.cicatavern?.cover,chat,ops,generating,time:view.preview?.ap<=0?'night':'day'}
   if(!book) hub=true
+  opening.update(ctx,snapshot.opening&&{...snapshot.opening,motion:motionOn()})
+  if(opening.open) {
+    page.hidden=true
+    lobby.update(ctx,false)
+    return null
+  }
   page.hidden=hub
   lobby.update(ctx,hub)
   if(hub) return null
@@ -128,7 +135,7 @@ function update(snapshot) {
   return structuredClone(board.notice())
 }
 function toggleHub() {
-  if(!ctx?.rawBook || document.querySelector('dialog[open]')) return
+  if(!ctx?.rawBook || opening.open || document.querySelector('dialog[open]')) return
   hub=!hub
   page.hidden=hub
   lobby.update(ctx,hub)
@@ -140,6 +147,7 @@ function back() {
   if (dialog?.matches('.cg-player')) {closeModal(dialog);return true}
   if(fights?.close()) return true
   if (dialog) {closeModal(dialog);return true}
+  if(opening.open) return false
   if(lobby.back()) return true
   if(hub && ctx.rawBook) {toggleHub();return true}
   if(hub) return false
@@ -162,6 +170,7 @@ window.cicaBoard={
       }
     } catch { /* 禁用本地存储时沿用盘面的默认布局。 */ }
     lobby=createLobby(el,host,playCg,portrait)
+    opening=createOpening(el,host)
     fights=combat(el,host,()=>lobby.backdrop() || (ctx.rawBook?board.scene():''))
     board=createSimBoard({
       el,page,home:()=>box,toast:message=>host.toast(String(message)),job:()=>ctx?.generating,
@@ -174,7 +183,7 @@ window.cicaBoard={
       rollScene:(result,options)=>showRoll(el,result,null,null,options),
     })
     box.before(board.root)
-    new MutationObserver(()=>{if(!hub && !board.isOpen() && !document.hidden) host.close()}).observe(board.root,{attributes:true,attributeFilter:['class']})
+    new MutationObserver(()=>{if(!hub && !opening.open && !board.isOpen() && !document.hidden) host.close()}).observe(board.root,{attributes:true,attributeFilter:['class']})
   },
   update,back,toggleHub,
   battlePending(){return fights?.pending(ctx?.chat.path.at(-1)?.id)},

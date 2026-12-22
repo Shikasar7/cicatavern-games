@@ -3,11 +3,24 @@ import {initialGame,compute,finishGame,hasSheet,settledLine} from './rules.js'
 import { settledSim } from '../../server/sim.mjs'
 import { simStateOf,resolveSimBook } from '../../web/shared/sim/engine.js'
 import { initial,external } from './vars.js'
+import { cleanCover } from '../../web/shared/cover.js'
+import { splitPath,writablePath } from '../../web/shared/vars.js'
 import { engine,valid,booked,record,key,write,rows,pathOf,openingId,prune } from './st-chat.js'
 
+// 开场页上选的（开局选择），写进这份聊天的变量。换开场会重新读初始变量，所以每次都再写一遍。
+function chosen(env,state) {
+  for(const {path,options} of cleanCover(env.data.extensions?.cicatavern?.cover)?.choices??[]) {
+    const option=env.meta.choices?.[path],keys=splitPath(path)
+    if(!options.includes(option) || !writablePath(keys)) continue
+    let at=state
+    for(const key of keys.slice(0,-1)) at=at[key]=at[key] && typeof at[key]==='object' && !Array.isArray(at[key])?at[key]:{}
+    at[keys.at(-1)]=option
+  }
+  return state
+}
 function start(env,m,mid) {
   const {data,meta,book}=env
-  const state=initial(data,mid?'':m.swipes?.[m.swipe_id ?? 0] ?? m.mes ?? '')
+  const state=chosen(env,initial(data,mid?'':m.swipes?.[m.swipe_id ?? 0] ?? m.mes ?? ''))
   const sim=book?simStateOf(resolveSimBook(book,data,state,{gameBook:env.gameBook}),null,state,{seedBase:meta.seed}):null
   return {v:1,id:openingId(meta.seed,m),engine,from:'',state,sim,mid,story:firstStory(env),...initialGame(env,state,mid?'':m.mes)}
 }

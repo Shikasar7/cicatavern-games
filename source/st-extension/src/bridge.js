@@ -8,6 +8,7 @@ import {assets,bundle,importCard,upload,remove,remember} from './assets.js'
 import {record,rows,pathOf} from './st-chat.js'
 import {moneyShown} from '../../web/shared/sim/effects.js'
 import {canResonate} from '../../web/shared/game/resonance.js'
+import {cleanCover} from '../../web/shared/cover.js'
 
 let panel,settingsButton
 const element=(tag,text)=>{
@@ -468,6 +469,24 @@ export async function offerArt(e) {
     if((answer===ctx.POPUP_RESULT.AFFIRMATIVE || answer===2) && panel?.e===e) panel.settings({video:answer===2})
   } finally {asking=false}
 }
+/** 故事还没开始：只有开场白，而这张卡有开场页。 */
+export function atOpening(e) {
+  const list=rows(e.chat)
+  return list.length===1 && !list[0].m.is_user && !record(list[0].m)?.imported && !!cleanCover(e.data?.extensions?.cicatavern?.cover)
+}
+// 新聊天第一次打开时把开场页摆出来，等配图的询问和别的窗口都关了再说。玩家自己先开了盘面就不打断。→ 摆了没有
+export async function offerOpening(e) {
+  const due=()=>panel?.e===e && !e.busy && !e.meta.opened && atOpening(e)
+  if(e.offering || !due()) return false
+  e.offering=true
+  try {
+    do await new Promise(ok=>setTimeout(ok,700))
+    while(due() && (asking || document.querySelector('dialog[open]')))
+    if(!due()) return false
+    panel.begin()
+    return true
+  } finally {e.offering=false}
+}
 export function forgetArt(ctx,avatar) {
   // 删掉再导入同名卡，算新的一张：引导也重新来一遍
   if(avatar) try {localStorage.removeItem(tourKey(avatar))} catch { /* 禁用本地存储 */ }
@@ -495,7 +514,7 @@ function makePanel(e,actions) {
   bar.append(rail,note)
   bar.id='cica-games'
   const summary=named('div','cg-summary')
-  const p={e,bar,rail,note,dialog,summary,frame,report:null,notice:null}
+  const p={e,bar,rail,note,dialog,summary,frame,report:null,notice:null,opening:false}
   p.appearance=()=>{
     const id=backdrop(e)
     bar.dataset.backdrop=dialog.dataset.backdrop=id
@@ -505,6 +524,7 @@ function makePanel(e,actions) {
   function close() {
     if (!dialog.open) return
     dialog.close()
+    p.opening=false
     p.board?.pause()
     if (history.state?.cicaFrame===token) history.back()
   }
@@ -549,33 +569,53 @@ function makePanel(e,actions) {
     const hub=button('hub','游戏菜单',()=>{p.board?.toggleHub()})
     header.insertBefore(hub,wide)
   }
+  // 开场页上只留窗口本身的按钮
+  function title(text) {
+    if(text) subtitle.textContent=text
+    else if(subtitle.textContent==='开场') subtitle.textContent=e.book?'经营盘面':'游戏厅'
+    const hub=header.querySelector('#cica-hub')
+    if(hub) hub.hidden=!!text
+  }
   dialog.append(header,frame)
   function update() {
     if(!dialog.open || !p.board) return
+    if(p.opening && !atOpening(e)) p.opening=false
+    const first=rows(e.chat)[0]?.m
+    title(p.opening?'开场':'')
     const list=rows(e.chat)
     if (waitingGate(list)) list.splice(list.findLastIndex(x=>!x.m.is_user)+1)
     const chat={id:e.meta.seed,cardId:e.cardId,path:pathOf(list).map(({id,role,text,state,sim,sheet,gate,battle,story,check,wear,artStyle})=>({id,role,text,state,sim,game:sheet,gate,battle,story,check,wear,artStyle}))}
-    p.notice=p.board.update(structuredClone({chat,book:e.book,plots:e.plots,moves:e.meta.queue.moves??[],gameBook:e.gameBook,data:e.data,assets:assets(e),plotEndings:e.ctx.extensionSettings.cica?.plotEndings?.[e.cardId],
+    p.notice=p.board.update(structuredClone({chat,opening:p.opening?{picked:first.swipe_id??0,texts:first.swipes?.length?first.swipes:[first.mes],avatar:'/characters/'+encodeURIComponent(e.cardId)}:null,book:e.book,plots:e.plots,moves:e.meta.queue.moves??[],gameBook:e.gameBook,data:e.data,assets:assets(e),plotEndings:e.ctx.extensionSettings.cica?.plotEndings?.[e.cardId],
       ops:e.meta.queue.ops.filter(op=>op.op!=='open_day'),generating:e.busy||!!list.at(-1)?.m.is_user}))
     if(p.notice?.waiting) summary.title=p.notice.title
   }
   p.update=update
+  p.begin=()=>{
+    e.meta.opened=true
+    p.opening=true
+    show()
+  }
   p.open=(fight=false)=>{
+    e.meta.opened=true
+    p.opening=false
+    show()
+    if(fight===true) {
+      if(p.board) p.board.encounter()
+      else p.requestFight=true
+    }
+  }
+  function show() {
     if(!dialog.open) {
       dialog.showModal()
       dialog.focus({preventScroll:true})
       history.pushState({cicaFrame:token},'')
     }
     update()
-    if(fight===true) {
-      if(p.board) p.board.encounter()
-      else p.requestFight=true
-    }
   }
   frame.onload=()=>{
     if (panel!==p) return
     const child=frame.contentWindow
-    child.cicaHost={...actions,close,settings:()=>settings(e,actions),
+    child.cicaHost={...actions,close,begin:close,board:()=>p.open(),settings:()=>settings(e,actions),
       endings:()=>structuredClone(e.ctx.extensionSettings.cica?.endings?.[e.cardId]??{}),
       toast:message=>globalThis.toastr?.info(message,undefined,{escapeHtml:true})}
     child.cicaHost.view=hub=>{
@@ -667,6 +707,7 @@ export function render(e,actions,received=false) {
   } else if(tip?.gate?.kind==='battle') controls.append(button('battle','开始战斗',()=>p.open(true),e.busy))
   else if(tip?.gate?.kind==='check') controls.append(button('check','掷骰检定',()=>actions.fight(tip.id,{settle:true},null),e.busy))
   else if(e.book && (!sim?.ending || sim.endless)) controls.append(button('send','打烊',actions.send,e.busy||!sim))
+  if(atOpening(e)) controls.append(button('opening','选开场',p.begin,e.busy))
   if(waitingGate(list)) controls.append(button('undo','撤回',actions.undo,e.busy))
   const open=button('open',e.book?'打开盘面':'游戏菜单',p.open)
   open.setAttribute('aria-haspopup','dialog')

@@ -3,7 +3,7 @@ import {cleanOps,foldOps} from '../../web/shared/game/sheet.js'
 import { metadata,record,rows,annotate,write } from './st-chat.js'
 import { current,ensureTurn,settle,calculate } from './turn.js'
 import { mirror } from './vars.js'
-import { render, installImporter, offerArt, forgetArt } from './bridge.js'
+import { render, installImporter, offerArt, offerOpening, atOpening, forgetArt } from './bridge.js'
 import { daily } from './update.js'
 
 const context = ()=>SillyTavern.getContext()
@@ -78,6 +78,28 @@ async function queue(e,ops) {
   draw(e)
   await persist(e)
 }
+// 开场页上换开场（交给 ST 自己换，聊天里的开场白跟着变）或改开局选择。故事开始后不能再动。
+async function changeOpening(e,{index,choice}) {
+  if(!live(e) || e.busy || !atOpening(e)) return
+  const {m,i}=rows(e.chat)[0]
+  const kept=e.meta.queue.ops.filter(op=>op.op==='look')
+  if(Number.isInteger(index) && index!==(m.swipe_id??0) && m.swipes?.[index]!=null) {
+    await e.ctx.swipe.to(null,index>(m.swipe_id??0)?'right':'left',{forceMesId:i,forceSwipeId:index,forceDuration:0})
+    if(!live(e)) return
+  }
+  if(choice) {
+    e.meta.choices={...e.meta.choices,[choice.path]:choice.option}
+    // 每个开场都存过一份起点，变量变了就都重算
+    for(const info of m.swipe_info??[]) if(info?.extra) delete info.extra.cica
+    write(m,null)
+  }
+  const tip=current(e)
+  // 掌柜形象跟着这份聊天走，不因为换开场丢掉
+  if(kept.length && !e.meta.queue.ops.length) e.meta.queue.ops=kept
+  if(e.mvu) await mirror(e.mvu,i,tip.state)
+  await persist(e)
+  if(live(e)) draw(e)
+}
 async function resolveFight(e,tip,game,op) {
   const list=rows(e.chat)
   const pending=list.at(-1)?.m.is_user
@@ -140,7 +162,7 @@ function draw(e,received=false) {
   if (!e) return render(null)
   if (!live(e)) return
   const safe=fn=>(...args)=>Promise.resolve().then(()=>fn(...args)).catch(err=>{issue(e,err);draw(e)})
-  render(e,{configure:safe((...args)=>configure(e,...args)),queue:safe(ops=>queue(e,ops)),send:safe(heartId=>generate(e,false,heartId)),fight:safe((...args)=>resolveFight(e,...structuredClone(args))),retry:safe(()=>generate(e,true)),
+  render(e,{opening:safe(what=>changeOpening(e,what)),configure:safe((...args)=>configure(e,...args)),queue:safe(ops=>queue(e,ops)),send:safe(heartId=>generate(e,false,heartId)),fight:safe((...args)=>resolveFight(e,...structuredClone(args))),retry:safe(()=>generate(e,true)),
     undo:safe(()=>undo(e)),stop:()=>e.ctx.stopGeneration(),refresh:()=>activate()},received)
 }
 async function activate() {
@@ -157,7 +179,7 @@ async function activate() {
     if (old!==record(m) || q!==e.meta.queue) await persist(e)
   } catch(err) { issue(e,err) }
   draw(e)
-  if(live(e)) void offerArt(e)
+  if(live(e)) void offerArt(e).then(()=>offerOpening(e)).then(shown=>shown && live(e) && persist(e)).catch(err=>console.warn('开场页',err))
 }
 async function post(e,type) {
   const item=ensureTurn(e,type)
