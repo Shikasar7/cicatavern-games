@@ -256,7 +256,7 @@ function archivePicker(e,d) {
   section.append(element('h3','迁移存档'),pick,branch,status,go)
   return section
 }
-function settings(e,actions) {
+function settings(e,actions,auto=null) {
   if(document.querySelector('#cica-settings')) return
   const d=decorate(element('dialog'))
   d.id='cica-settings'
@@ -384,7 +384,7 @@ function settings(e,actions) {
     for (const input of categories.querySelectorAll('input')) input.disabled=!!control
     done.disabled=!!control
   }
-  async function run(deleting,online=false) {
+  async function run(deleting,online=false,agreed=false) {
     if(control) return
     if(!deleting && !online && !file.files.length) {progress.textContent='请先选择卡包';return}
     control=new AbortController()
@@ -403,6 +403,8 @@ function settings(e,actions) {
       if(deleting) await remove(e,tick,control.signal)
       else if(online) {
         const ask=async (message,action)=>{
+          // 刚在打开这张卡时同意过连接素材站，不再问第二遍；下载量照常确认。
+          if(agreed) {agreed=false;return true}
           if(!e.ctx.callGenericPopup) return confirm(message)
           const box=element('div')
           box.className='cica-media-confirm'
@@ -429,6 +431,46 @@ function settings(e,actions) {
   d.onclose=()=>{control?.abort();d.remove()}
   d.showModal()
   d.focus({preventScroll:true})
+  if(auto) {
+    movies.checked=auto.video
+    void run(false,true,true)
+  }
+}
+// 只有单张 PNG 时，配图在作者的素材站。ST 没有「导入完成」的事件，所以第一次打开这张卡时问一次，之后不再问。
+let asking=false
+export async function offerArt(e) {
+  const ct=e.data?.extensions?.cicatavern
+  const {ctx}=e
+  const source=ct?.asset_manifest_url
+  const prefs=ctx.extensionSettings.cica??={}
+  const wanted=()=>panel?.e===e && !Object.keys(prefs.assets?.[e.cardId]?.files??{}).length && prefs.artAsked?.[e.cardId]!==source
+  if(asking || !source || ct.asset_bindings?.version!==1 || !globalThis.crypto?.subtle || !ctx.callGenericPopup || !wanted()) return
+  let host
+  try {host=new URL(source).host} catch {return}
+  asking=true
+  try {
+    // 让 ST 自己的询问（内嵌世界书、正则、标签）先走完
+    do await new Promise(ok=>setTimeout(ok,700))
+    while(panel?.e===e && document.querySelector('dialog[open]'))
+    if(!wanted()) return
+    const video=(ct.asset_bindings.cgs??[]).some(cg=>cg.pictures?.some(name=>/[.]mp4$/i.test(name)))
+    const box=element('div')
+    box.className='cica-media-confirm'
+    box.append(element('h3',e.data.name+' · 现在下载配图吗？'),
+      element('p','立绘、场景这些图不在卡里，放在 '+host+'。选了下载会连接这个网站，先告诉你有多大，再开始下。以后也能在「游戏设置 → 图片与立绘」里下载。'))
+    const answer=await ctx.callGenericPopup(box,ctx.POPUP_TYPE.CONFIRM,'',{okButton:video?'下载静图':'下载',cancelButton:'以后再说',
+      customButtons:video?[{text:'含动态 CG',result:2}]:null})
+    prefs.artAsked??={}
+    prefs.artAsked[e.cardId]=source
+    ctx.saveSettingsDebounced()
+    if((answer===ctx.POPUP_RESULT.AFFIRMATIVE || answer===2) && panel?.e===e) panel.settings({video:answer===2})
+  } finally {asking=false}
+}
+export function forgetArt(ctx,avatar) {
+  const asked=ctx.extensionSettings.cica?.artAsked
+  if(!asked?.[avatar]) return
+  delete asked[avatar]
+  ctx.saveSettingsDebounced()
 }
 function makePanel(e,actions) {
   const dialog=decorate(element('dialog'))
@@ -463,6 +505,7 @@ function makePanel(e,actions) {
     if (history.state?.cicaFrame===token) history.back()
   }
   p.close=close
+  p.settings=auto=>settings(e,actions,auto)
   const token=e.uuid()
   const controller=new AbortController()
   const pop=()=>{

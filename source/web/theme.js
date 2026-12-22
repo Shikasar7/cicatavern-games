@@ -84,9 +84,16 @@ export function currentMode() {
   return document.documentElement.dataset.theme || 'auto'
 }
 
-/** The browser bar takes the page colour (phones), or goes dark over the visual novel's scene; the phone app paints its bars the same ('barcolor', app.js). */
+/** What a 模拟经营 board that takes the whole screen is painted on (its --veil: the background itself fades in); '' without one. */
+function boardColor() {
+  const board = document.querySelector('.sim-board-wrap.full:not([hidden])')
+  const color = board ? getComputedStyle(board).getPropertyValue('--veil').trim() : ''
+  return /^#[\da-f]{6}$/i.test(color) ? color : ''
+}
+
+/** The browser bar takes the page colour (phones), goes dark over the visual novel's scene, or takes that of a board over the whole screen; the phone app paints its bars the same ('barcolor', app.js). */
 export function syncThemeColor() {
-  const color = document.querySelector('.stage.vn-on') ? '#0b0b0d' : getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
+  const color = document.querySelector('.stage.vn-on') ? '#0b0b0d' : boardColor() || getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
   if (!color) return
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color)
   window.dispatchEvent(new CustomEvent('barcolor', { detail: color }))

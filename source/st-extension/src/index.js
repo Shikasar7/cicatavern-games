@@ -3,7 +3,7 @@ import {cleanOps,foldOps} from '../../web/shared/game/sheet.js'
 import { metadata,record,rows,annotate,write } from './st-chat.js'
 import { current,ensureTurn,settle,calculate } from './turn.js'
 import { mirror } from './vars.js'
-import { render, installImporter } from './bridge.js'
+import { render, installImporter, offerArt, forgetArt } from './bridge.js'
 
 const context = ()=>SillyTavern.getContext()
 const {eventSource,eventTypes}=context()
@@ -153,6 +153,7 @@ async function activate() {
     if (old!==record(m) || q!==e.meta.queue) await persist(e)
   } catch(err) { issue(e,err) }
   draw(e)
+  if(live(e)) void offerArt(e)
 }
 async function post(e,type) {
   const item=ensureTurn(e,type)
@@ -210,4 +211,5 @@ on('MESSAGE_SWIPED',()=>{
   if (m && m.swipe_id>=m.swipes?.length) return
   return activate()
 })
+on('CHARACTER_DELETED',data=>forgetArt(context(),data?.character?.avatar))
 for (const event of ['CHAT_CHANGED','MESSAGE_EDITED','MESSAGE_DELETED','APP_READY']) on(event,activate)
